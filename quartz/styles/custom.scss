@@ -1,6 +1,10 @@
 @use "sass:list";
 @use "./base.scss";
 
+// Quartz v5: .page > #quartz-body > article  (không còn .center bao ngoài article)
+// Mọi rule nằm trong `.page article` để ngang độ ưu tiên với base.scss
+// (vd. `.page article > h1 { font-size: 2rem }`); custom.scss được biên dịch sau nên thắng.
+
 // ================================================================
 // DATA
 // ================================================================
@@ -43,6 +47,31 @@ $counters: ();
   $box-types: list.append($box-types, $long);
   @if $numbered {
     $counters: list.append($counters, $short, space);
+  }
+}
+
+// ================================================================
+// FONT (giống Obsidian: dùng font hệ thống, không tải Google Fonts)
+// ================================================================
+body {
+  --bodyFont:   -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Microsoft YaHei Light", sans-serif;
+  --headerFont: var(--bodyFont);
+  --codeFont:   Menlo, SFMono-Regular, Consolas, "Roboto Mono", monospace;
+}
+
+// ================================================================
+// KHOẢNG CÁCH ĐẦU TRANG (mặc định của Quartz là 6rem = $topSpacing)
+// Header và hai sidebar dùng chung một giá trị để luôn thẳng hàng.
+// Muốn chỉnh: đổi $top-gap. Các breakpoint mobile/tablet giữ nguyên rule gốc.
+// ================================================================
+$top-gap: 2rem;
+
+.page > #quartz-body {
+  .page-header {
+    margin-top: $top-gap;
+  }
+  .sidebar {
+    padding-top: $top-gap;
   }
 }
 
