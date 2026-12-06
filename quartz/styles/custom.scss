@@ -1,10 +1,6 @@
 @use "sass:list";
 @use "./base.scss";
 
-// Quartz v5: .page > #quartz-body > article  (không còn .center bao ngoài article)
-// Mọi rule nằm trong `.page article` để ngang độ ưu tiên với base.scss
-// (vd. `.page article > h1 { font-size: 2rem }`); custom.scss được biên dịch sau nên thắng khi hòa.
-
 // ================================================================
 // DATA
 // ================================================================
@@ -102,19 +98,6 @@ $counters: ();
     margin-bottom: var(--space-4);
   }
 
-  // ── Math & KaTeX safety (ngăn ngắt dòng và tràn ngang) ────
-  .katex {
-    display: inline-block;
-    font-size: 1.05em;
-  }
-
-  .katex-display {
-    display: block;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0.25em 0;
-  }
-
   // ── Headings ──────────────────────────────────────────────
   h1 {
     font-size:      var(--size-h1);
@@ -144,6 +127,26 @@ $counters: ();
     line-height:   var(--lh-heading);
     margin-top:    var(--space-4);
     margin-bottom: var(--space-1);
+  }
+
+  // callouts.scss đặt `.callout-content { display: grid }`: mọi phần tử con trực tiếp
+  // (span.katex, strong, text) thành một grid item riêng nên mỗi cái nằm một dòng.
+  // Gập/mở của v5 dùng height trên con, không dùng grid-template-rows, nên đổi sang block là an toàn.
+  .callout > .callout-content {
+    display: block;
+  }
+
+  // Công thức display ($$...$$) luôn nằm giữa, kể cả trong callout và khi <p> đang justify
+  mjx-container[display="true"] {
+    display:    block;
+    text-align: center;
+    margin:     var(--space-4) auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    > svg {
+      margin-left:  auto;
+      margin-right: auto;
+    }
   }
 
   // ── Callout box: reset chung ──────────────────────────────
@@ -179,30 +182,9 @@ $counters: ();
         }
       }
 
-      // Khắc phục Quartz v5 biến .callout-content thành grid làm rớt dòng inline math & bold
-      > .callout-content {
-        display: block;
-
-        p {
-          display: block;
-        }
-
-        strong, em, b, i, a, code, span:not(.katex-display) {
-          display: inline;
-        }
-
-        .katex {
-          display: inline-block;
-        }
-
-        .katex-display {
-          display: block;
-        }
-
-        > :last-child {
-          margin-bottom:  0;
-          padding-bottom: 0;
-        }
+      > .callout-content > :last-child {
+        margin-bottom:  0;
+        padding-bottom: 0;
       }
     }
   }
@@ -305,20 +287,5 @@ $counters: ();
     object-fit:    cover;
     border-radius: var(--box-border-radius);
     margin-bottom: var(--space-4);
-  }
-  
-  // Mở rộng khung đọc bài khi đã tắt cột phải (Graph View & Backlinks)
-  @media all and (min-width: 1200px) {
-    .page > #quartz-body {
-      grid-template-columns: 320px auto !important;
-      grid-template-areas:
-        "grid-sidebar-left grid-header"
-        "grid-sidebar-left grid-center"
-        "grid-sidebar-left grid-footer" !important;
-    }
-
-    .page > #quartz-body .sidebar.right {
-      display: none !important;
-    }
   }
 }

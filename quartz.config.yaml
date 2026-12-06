@@ -77,15 +77,15 @@ plugins:
     enabled: true
     order: 50
     layout:
-      position: left
-      priority: 40
+      position: right
+      priority: 10
   - source: "@quartz-community/description"
     enabled: true
     order: 70
   - source: "@quartz-community/latex"
     enabled: true
     options:
-      renderEngine: katex
+      renderEngine: mathjax
     order: 80
   - source: "@quartz-community/citations"
     enabled: false
@@ -229,7 +229,7 @@ plugins:
       position: footer
       priority: 50
   - source: "@quartz-community/recent-notes"
-    enabled: true
+    enabled: false
     options:
       title: Recent Notes
       limit: 5
@@ -276,9 +276,6 @@ layout:
       positions:
         beforeBody: []
         left: []
-        right: []
-    content:
-      positions:
         right: []
     folder:
       exclude:
