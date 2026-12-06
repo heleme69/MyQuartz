@@ -1,3 +1,275 @@
-@use "./variables.scss" as *;
+@use "sass:list";
+@use "./base.scss";
 
-// put your custom CSS here!
+// Quartz v5: .page > #quartz-body > article  (không còn .center bao ngoài article)
+// Mọi rule nằm trong `.page article` để ngang độ ưu tiên với base.scss
+// (vd. `.page article > h1 { font-size: 2rem }`); custom.scss được biên dịch sau nên thắng khi hòa.
+
+// ================================================================
+// DATA
+// ================================================================
+// (viết tắt, viết đầy đủ, nhãn hiển thị, có đánh số?)
+// Tên counter = tên viết tắt.
+$labels: (
+  ("thm",  "theorem",     "Theorem",     true),
+  ("lem",  "lemma",       "Lemma",       true),
+  ("cor",  "corollary",   "Corollary",   true),
+  ("prp",  "proposition", "Proposition", true),
+  ("def",  "definition",  "Definition",  true),
+  ("axm",  "axiom",       "Axiom",       true),
+  ("clm",  "claim",       "Claim",       true),
+  ("asm",  "assumption",  "Assumption",  true),
+  ("exm",  "example",     "Example",     true),
+  ("exr",  "exercise",    "Exercise",    true),
+  ("prob", "problem",     "Problem",     true),
+  ("cnj",  "conjecture",  "Conjecture",  true),
+  ("hyp",  "hypothesis",  "Hypothesis",  true),
+  ("rem",  "remark",      "Remark",      true),
+  ("obs",  "observe",     "Observation", true),
+  ("step", "steps",       "Step",        true),
+  ("algo", "algorithm",   "Algorithm",   true),
+  ("calc", "calculation", "Calculation", false),
+  ("nota", "notation",    "Notation",    false),
+  ("warn", "warning",     "Warning",     false)
+);
+
+$italic-body: (
+  "thm", "theorem", "lem", "lemma", "cor", "corollary",
+  "prp", "proposition", "cnj", "conjecture", "clm", "claim"
+);
+
+// Mọi loại callout dùng khung riêng (nhãn + proof/solution/answer + code)
+$box-types: ("code", "prf", "proof", "sol", "solution", "ans", "answer");
+$counters: ();
+
+@each $short, $long, $label, $numbered in $labels {
+  $box-types: list.append($box-types, $short);
+  $box-types: list.append($box-types, $long);
+  @if $numbered {
+    $counters: list.append($counters, $short, space);
+  }
+}
+
+// ================================================================
+// ARTICLE
+// ================================================================
+.page article {
+  // ── Tokens ────────────────────────────────────────────────
+  --base-size: 10pt;
+  --scale:     1.3;
+
+  --size-body: calc(var(--base-size) * var(--scale));
+  --size-h1:   calc(12pt * var(--scale));
+  --size-h2:   calc(11pt * var(--scale));
+  --size-h3:   calc(var(--base-size) * var(--scale));
+  --size-h4:   var(--size-body);
+
+  --lh-body:    1.6;
+  --lh-heading: 1.3;
+
+  --space-1: 0.25em;
+  --space-2: 0.5em;
+  --space-3: 0.8em;
+  --space-4: 1.25em;
+  --space-5: 1.8em;
+  --space-6: 2.5em;
+
+  --box-border-width:  1pt;
+  --box-border-radius: 4px;
+  --box-pad-v:         var(--space-3);
+  --box-pad-v-open:    var(--space-2);
+  --box-title-gap:     var(--space-2);
+  --box-sibling-gap:   var(--space-4);
+
+  // ── Base typography ───────────────────────────────────────
+  font-size:     var(--size-body);
+  line-height:   var(--lh-body);
+  counter-reset: #{$counters};
+
+  p {
+    text-align:    justify;
+    margin-top:    var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  li {
+    text-align:    left;
+    margin-bottom: var(--space-1);
+  }
+
+  ul, ol {
+    margin-top:    var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  // ── Headings ──────────────────────────────────────────────
+  h1 {
+    font-size:      var(--size-h1);
+    font-weight:    bold;
+    letter-spacing: 0.3px;
+    line-height:    var(--lh-heading);
+    margin-top:     var(--space-6);
+    margin-bottom:  var(--space-4);
+  }
+  h2 {
+    font-size:     var(--size-h2);
+    font-weight:   bold;
+    line-height:   var(--lh-heading);
+    margin-top:    var(--space-5);
+    margin-bottom: var(--space-2);
+  }
+  h3 {
+    font-size:     var(--size-h3);
+    font-weight:   bold;
+    line-height:   var(--lh-heading);
+    margin-top:    var(--space-4);
+    margin-bottom: var(--space-2);
+  }
+  h4, h5, h6 {
+    font-size:     var(--size-h4);
+    font-weight:   bold;
+    line-height:   var(--lh-heading);
+    margin-top:    var(--space-4);
+    margin-bottom: var(--space-1);
+  }
+
+  // ── Callout box: reset chung ──────────────────────────────
+  @each $t in $box-types {
+    .callout[data-callout="#{$t}"] {
+      --color:          var(--secondary); // màu mũi tên gập, thay cho xanh mặc định của v5
+      background-color: transparent !important;
+      border:           var(--box-border-width) solid currentColor !important;
+      border-radius:    var(--box-border-radius);
+      margin-bottom:    var(--box-sibling-gap);
+      padding-top:      var(--box-pad-v) !important;
+      padding-bottom:   var(--box-pad-v) !important;
+
+      > .callout-title {
+        padding-top:    0 !important;
+        padding-bottom: 0 !important;
+        margin-bottom:  var(--box-title-gap);
+        gap:            0;
+      }
+
+      > .callout-title > .callout-icon {
+        display: none;
+      }
+
+      > .callout-title > .callout-title-inner {
+        display:     inline;
+        font-weight: normal;
+        color:       var(--secondary);
+        > p {
+          display: inline;
+          margin:  0;
+          color:   inherit;
+        }
+      }
+
+      > .callout-content > :last-child {
+        margin-bottom:  0;
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  // ── Loại có nhãn: tiêu đề đậm + nhãn tự đánh số ───────────
+  @each $short, $long, $label, $numbered in $labels {
+    .callout[data-callout="#{$short}"],
+    .callout[data-callout="#{$long}"] {
+      @if $numbered {
+        counter-increment: #{$short};
+      }
+      > .callout-title > .callout-title-inner {
+        font-weight: bold;
+        &::before {
+          @if $numbered {
+            content: "#{$label} " counter(#{$short}) ". ";
+          } @else {
+            content: "#{$label}. ";
+          }
+        }
+      }
+    }
+  }
+
+  // ── Nội dung in nghiêng ───────────────────────────────────
+  @each $t in $italic-body {
+    .callout[data-callout="#{$t}"] > .callout-content {
+      font-style: italic;
+    }
+  }
+
+  // ── Proof / Solution / Answer: chỉ viền trái ──────────────
+  .callout[data-callout="prf"],
+  .callout[data-callout="proof"],
+  .callout[data-callout="sol"],
+  .callout[data-callout="solution"],
+  .callout[data-callout="ans"],
+  .callout[data-callout="answer"] {
+    border-top:     none !important;
+    border-right:   none !important;
+    border-bottom:  none !important;
+    border-radius:  0;
+    padding-top:    var(--box-pad-v-open) !important;
+    padding-bottom: var(--box-pad-v-open) !important;
+
+    // tiêu đề do người dùng viết bị ẩn, thay bằng nhãn cố định
+    > .callout-title > .callout-title-inner {
+      font-size: 0;
+      > p { display: none; }
+      &::before {
+        font-size:   var(--size-body);
+        font-style:  italic;
+        font-weight: normal;
+      }
+    }
+  }
+
+  .callout[data-callout="prf"],
+  .callout[data-callout="proof"] {
+    > .callout-title > .callout-title-inner::before { content: "Proof. "; }
+
+    // ∎ tự thêm bằng CSS (không viết \blacksquare trong note)
+    > .callout-content::after {
+      content:    "∎";
+      display:    block;
+      text-align: right;
+      font-size:  1.1em;
+      margin-top: var(--space-2);
+    }
+    // callout gập: pseudo-element không bị rule `> *` của v5 thu về 0 nên phải ẩn riêng
+    &.is-collapsed > .callout-content::after { display: none; }
+  }
+
+  .callout[data-callout="sol"],
+  .callout[data-callout="solution"] {
+    > .callout-title > .callout-title-inner::before { content: "Solution. "; }
+  }
+
+  .callout[data-callout="ans"],
+  .callout[data-callout="answer"] {
+    > .callout-title > .callout-title-inner::before { content: "Answer. "; }
+  }
+
+  // ── Code callout ──────────────────────────────────────────
+  .callout[data-callout="code"] {
+    > .callout-title > .callout-title-inner {
+      font-size:   var(--size-body);
+      font-weight: bold;
+      font-style:  italic;
+    }
+    > .callout-content pre {
+      margin:    0;
+      font-size: inherit;
+    }
+  }
+
+  // ── Banner đầu trang ──────────────────────────────────────
+  img:first-child {
+    width:         100%;
+    object-fit:    cover;
+    border-radius: var(--box-border-radius);
+    margin-bottom: var(--space-4);
+  }
+}
