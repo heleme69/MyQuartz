@@ -3,7 +3,7 @@
 
 // Quartz v5: .page > #quartz-body > article  (không còn .center bao ngoài article)
 // Mọi rule nằm trong `.page article` để ngang độ ưu tiên với base.scss
-// (vd. `.page article > h1 { font-size: 2rem }`); custom.scss được biên dịch sau nên thắng khi hòa.
+// (vd. `.page article > h1 { font-size: 2rem }`); custom.scss được biên dịch sau nên thắng.
 
 // ================================================================
 // DATA
@@ -53,10 +53,19 @@ $counters: ();
 // ================================================================
 // FONT (giống Obsidian: dùng font hệ thống, không tải Google Fonts)
 // ================================================================
-body {
+// Khai báo ở cả :root, body và body[class] để thắng mọi nơi Quartz có thể đặt biến font
+:root,
+body,
+body[class] {
   --bodyFont:   -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Microsoft YaHei Light", sans-serif;
   --headerFont: var(--bodyFont);
   --codeFont:   Menlo, SFMono-Regular, Consolas, "Roboto Mono", monospace;
+}
+
+// Quartz v5 phát thêm một rule `h1..h6 { font-family: Schibsted Grotesk }` (tên font cố định,
+// không qua biến), nên đổi biến là chưa đủ. `body :is(...)` có độ ưu tiên cao hơn `h1..h6` thuần.
+body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--headerFont);
 }
 
 // ================================================================
