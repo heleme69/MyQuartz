@@ -3,7 +3,7 @@
 
 // Quartz v5: .page > #quartz-body > article  (không còn .center bao ngoài article)
 // Mọi rule nằm trong `.page article` để ngang độ ưu tiên với base.scss
-// (vd. `.page article > h1 { font-size: 2rem }`); custom.scss được biên dịch sau nên thắng.
+// (vd. `.page article > h1 { font-size: 2rem }`); custom.scss được biên dịch sau nên thắng khi hòa.
 
 // ================================================================
 // DATA
@@ -92,19 +92,24 @@ $top-gap: 2rem;
   --lh-body:    1.6;
   --lh-heading: 1.3;
 
+  // Thang khoảng cách khớp --ac-space-* của academic.css (Obsidian):
+  //   space-1 = xs, space-2 = sm, space-4 = md, space-5 = lg, space-6 = xl
+  // Mọi lề/padding bên dưới đều lấy từ thang này, nên đổi một giá trị là đồng bộ cả trang.
   --space-1: 0.25em;
-  --space-2: 0.5em;
+  --space-2: 0.6em;
   --space-3: 0.8em;
-  --space-4: 1.25em;
+  --space-4: 1.2em;
   --space-5: 1.8em;
   --space-6: 2.5em;
 
+  // Hộp callout, khớp --math-padding (0.6em 0.8em) và --math-margin (md 0) của math-framed.css
   --box-border-width:  1pt;
   --box-border-radius: 4px;
-  --box-pad-v:         var(--space-3);
-  --box-pad-v-open:    var(--space-2);
-  --box-title-gap:     var(--space-2);
-  --box-sibling-gap:   var(--space-4);
+  --box-pad-v:         var(--space-2);   // trên/dưới
+  --box-pad-h:         var(--space-3);   // trái/phải
+  --box-pad-v-open:    var(--space-2);   // trên/dưới của prf/sol/ans (chỉ viền trái)
+  --box-title-gap:     var(--space-2);   // tiêu đề → nội dung
+  --box-margin-y:      var(--space-4);   // lề ngoài trên và dưới
 
   // ── Base typography ───────────────────────────────────────
   font-size:     var(--size-body);
@@ -185,9 +190,8 @@ $top-gap: 2rem;
       background-color: transparent !important;
       border:           var(--box-border-width) solid currentColor !important;
       border-radius:    var(--box-border-radius);
-      margin-bottom:    var(--box-sibling-gap);
-      padding-top:      var(--box-pad-v) !important;
-      padding-bottom:   var(--box-pad-v) !important;
+      margin:           var(--box-margin-y) 0;
+      padding:          var(--box-pad-v) var(--box-pad-h) !important;
 
       > .callout-title {
         padding-top:    0 !important;
