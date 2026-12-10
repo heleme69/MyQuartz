@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - v5
+    paths:
+      - "quartz/**"
+      - "quartz.config.yaml"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy.yml"
+  schedule:
+    - cron: "0 0 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -16,44 +24,74 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-22.04
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.cmp.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - id: cmp
+        env:
+          GH_TOKEN: ${{ secrets.VAULT_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NEW=$(gh api repos/heleme69/MyObsidian/commits/main --jq .sha)
+          OLD=$(curl -fsS "https://heleme69.github.io/quartz/build-id.txt?t=$(date +%s)" || echo none)
+          if [ "$NEW" = "$OLD" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Quartz
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup Node
+      - name: Checkout Vault (Sparse)
+        run: |
+          git clone --filter=blob:none --no-checkout --branch main --depth=20 \
+            https://x-access-token:${{ secrets.VAULT_TOKEN }}@github.com/heleme69/MyObsidian.git vault
+          git -C vault sparse-checkout init --cone
+          git -C vault sparse-checkout set Content
+          git -C vault checkout
+
+      - name: Sync Content from Vault
+        run: |
+          rsync -a --delete \
+            --exclude="index.md" \
+            --exclude="README.md" \
+            --exclude="*.pdf" \
+            --exclude="*_draft.md" \
+            --exclude="*_backup.md" \
+            --exclude=".*/" \
+            --exclude="A*/" \
+            --exclude="Main/" \
+            vault/Content/ content/
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Cache dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
-
-      - name: Cache Quartz plugins
-        uses: actions/cache@v4
-        with:
-          path: .quartz/plugins
-          key: ${{ runner.os }}-plugins-${{ hashFiles('quartz.lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-plugins-
-
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
-
-      - name: Install Quartz plugins
-        run: npx quartz plugin install
 
       - name: Build Quartz
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: npx quartz build
+
+      - name: Write build id
+        run: git -C vault rev-parse HEAD > public/build-id.txt
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -62,10 +100,11 @@ jobs:
 
   deploy:
     needs: build
+    if: success()
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
