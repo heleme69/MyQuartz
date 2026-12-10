@@ -65,6 +65,8 @@ jobs:
 
       - name: Sync Content from Vault
         run: |
+          mkdir -p content/Attachments_web
+          cp -a vault/Attachments_web/. content/Attachments_web/
           rsync -a --delete \
             --exclude="index.md" \
             --exclude="README.md" \
@@ -74,7 +76,6 @@ jobs:
             --exclude=".*/" \
             --exclude="A_*/" \
             --exclude="Main/" \
-            mkdir -p content/Attachments_web && cp -a vault/Attachments_web/. content/Attachments_web/ \
             vault/Content/ content/
 
       - name: Setup Node.js
