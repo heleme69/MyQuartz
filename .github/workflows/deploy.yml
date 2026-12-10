@@ -60,7 +60,7 @@ jobs:
           git clone --filter=blob:none --no-checkout --branch main --depth=20 \
             https://x-access-token:${{ secrets.VAULT_TOKEN }}@github.com/heleme69/MyObsidian.git vault
           git -C vault sparse-checkout init --cone
-          git -C vault sparse-checkout set Content
+          git -C vault sparse-checkout set Content Attachments_web
           git -C vault checkout
 
       - name: Sync Content from Vault
@@ -74,6 +74,7 @@ jobs:
             --exclude=".*/" \
             --exclude="A_*/" \
             --exclude="Main/" \
+            mkdir -p content/Attachments_web && cp -a vault/Attachments_web/. content/Attachments_web/ \
             vault/Content/ content/
 
       - name: Setup Node.js
