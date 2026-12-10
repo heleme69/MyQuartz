@@ -72,7 +72,7 @@ jobs:
             --exclude="*_draft.md" \
             --exclude="*_backup.md" \
             --exclude=".*/" \
-            --exclude="A*/" \
+            --exclude="A_*/" \
             --exclude="Main/" \
             vault/Content/ content/
 
