@@ -394,12 +394,12 @@
 > Từ hai biểu thức phân phối đồng thời đã thiết lập trong chứng minh của **Tính chất Markov của xích nhúng rời rạc**, áp dụng định nghĩa xác suất có điều kiện ta có với mọi $t_1, \dots, t_n \ge 0$:
 > 
 > $$
-> \begin{array}{l}
-> \mathbb{P}_{i_0}\big(T^{(1)} > t_1, \dots, T^{(n)} > t_n \;\big|\; Y_1 = i_1, \dots, Y_n = i_n\big) \\[8pt]
-> \qquad = \dfrac{\mathbb{P}_{i_0}\big(T^{(1)} > t_1, Y_1 = i_1, \dots, T^{(n)} > t_n, Y_n = i_n\big)}{\mathbb{P}_{i_0}\big(Y_1 = i_1, \dots, Y_n = i_n\big)} \\[14pt]
-> \qquad = \dfrac{\displaystyle\prod_{r=1}^n \Big(e^{-\nu_{i_{r-1}} t_r} p_{i_{r-1} i_r}\Big)}{\displaystyle\prod_{r=1}^n p_{i_{r-1} i_r}} \\[16pt]
-> \qquad = \displaystyle\prod_{r=1}^n e^{-\nu_{i_{r-1}} t_r}.
-> \end{array}
+> \begin{align*}
+> &\mathbb{P}_{i_0}(T^{(1)} > t_1, \dots, T^{(n)} > t_n \mid Y_1 = i_1, \dots, Y_n = i_n) \\
+> &\qquad = \frac{\mathbb{P}_{i_0}(T^{(1)} > t_1, Y_1 = i_1, \dots, T^{(n)} > t_n, Y_n = i_n)}{\mathbb{P}_{i_0}(Y_1 = i_1, \dots, Y_n = i_n)} \\
+> &\qquad = \frac{\prod_{r=1}^n (e^{-\nu_{i_{r-1}} t_r} p_{i_{r-1} i_r})}{\prod_{r=1}^n p_{i_{r-1} i_r}} \\
+> &\qquad = \prod_{r=1}^n e^{-\nu_{i_{r-1}} t_r}.
+> \end{align*}
 > $$
 > 
 > Lấy $t_k = 0$ cho mọi $k \ne r$ cho thấy xác suất đuôi biên có điều kiện của từng biến $T^{(r)}$ là $\mathbb{P}_{i_0}(T^{(r)} > t_r \mid Y_1 = i_1, \dots, Y_n = i_n) = e^{-\nu_{i_{r-1}} t_r}$, tức $T^{(r)} \sim \text{Exp}(\nu_{i_{r-1}})$, và phân phối đuôi đồng thời tách thành tích các phân phối đuôi biên, chứng tỏ $T^{(1)}, \dots, T^{(n)}$ độc lập có điều kiện.
@@ -419,8 +419,41 @@
 > 
 > Ma trận $Q = (q_{ij})_{i, j \in E}$ được gọi là **ma trận cường độ chuyển** (*transition rate matrix*), **ma trận sinh (vô cùng bé)** (*(infinitesimal) generator matrix*) hay một **$Q$-matrix** của CTMC, đặc trưng bởi hai điều kiện: $q_{ij} \ge 0$ với mọi $i \ne j$ và $\sum_{j \in E} q_{ij} = 0$ với mọi $i \in E$ (tức $Q\mathbf{1} = \mathbf{0}$).
 
+> [!prp] (Khôi phục tham số kiến tạo và ý nghĩa thông tin của ma trận sinh $Q$)
+> Cho CTMC thuần nhất (không có trạng thái tức thời) trên không gian trạng thái $E$ có ma trận cường độ chuyển $Q = (q_{ij})_{i, j \in E}$. Ma trận $Q$ mã hóa đầy đủ toàn bộ thông tin về sự tiến hóa theo thời gian của quá trình; cụ thể, từ duy nhất ma trận $Q$ ta khôi phục duy nhất hai thành phần trong **Định nghĩa kiến tạo của Xích Markov thời gian liên tục** cho mọi trạng thái $i \in E$:
+> 
+> 1. **Tốc độ rời trạng thái và phân phối thời gian lưu:** Tốc độ rời trạng thái $i$ là $\nu_i = -q_{ii} \in [0, \infty)$. Theo **Phân phối mũ của thời gian lưu lại trạng thái**, nếu $\nu_i = 0$ thì $i$ là trạng thái hấp thụ ($T_i = \infty$ hầu chắc chắn); nếu $\nu_i > 0$ thì thời gian lưu $T_i \sim \text{Exp}(-q_{ii})$ với kỳ vọng $\mathbb{E}_i[T_i] = \dfrac{1}{-q_{ii}}$.
+> 2. **Ma trận xác suất chuyển của xích nhúng $\widetilde{P} = (p_{ij})_{i, j \in E}$:** Xác suất chọn trạng thái đích ngay sau khi rời khỏi trạng thái $i$ được xác định bởi:
+> 
+> $$
+> p_{ij} = \begin{cases}
+> \dfrac{q_{ij}}{-q_{ii}} = \dfrac{q_{ij}}{\displaystyle\sum_{k \ne i} q_{ik}}, & \text{nếu } q_{ii} < 0 \text{ và } j \ne i, \\[14pt]
+> 0, & \text{nếu } q_{ii} < 0 \text{ và } j = i, \\[8pt]
+> \delta_{\{i=j\}}, & \text{nếu } q_{ii} = 0.
+> \end{cases}
+> $$
+> 
+> Khi quá trình không bùng nổ, vì $(\{\nu_i\}_{i \in E}, \widetilde{P})$ xác định duy nhất luật của quá trình theo **Định nghĩa kiến tạo của Xích Markov thời gian liên tục**, ma trận $Q$ chứa trọn vẹn thông tin xác định động lực tiến hóa của CTMC.
+
+> [!prf]
+> Cố định một trạng thái bất kỳ $i \in E$.
+> 
+> **1. Khôi phục tốc độ rời trạng thái $\nu_i$:** Theo **Ma trận cường độ chuyển - Ma trận sinh vô cùng bé**, phần tử trên đường chéo chính của $Q$ được định nghĩa là $q_{ii} = -\nu_i$, suy ra trực tiếp $\nu_i = -q_{ii}$. Vì $\nu_i \in [0, \infty)$ nên $q_{ii} \le 0$ và $|q_{ii}| = -q_{ii} = \nu_i < \infty$. Áp dụng **Phân phối mũ của thời gian lưu lại trạng thái**, khi $\nu_i = -q_{ii} = 0$ thì $T_i = \infty$ hầu chắc chắn ($i$ là trạng thái hấp thụ); khi $\nu_i = -q_{ii} > 0$ thì $T_i \sim \text{Exp}(\nu_i) = \text{Exp}(-q_{ii})$ và $\mathbb{E}_i[T_i] = \frac{1}{\nu_i} = \frac{1}{-q_{ii}}$.
+> 
+> **2. Khôi phục ma trận xác suất nhảy $\widetilde{P} = (p_{ij})_{i, j \in E}$:**
+> * *Trường hợp $q_{ii} = 0$ ($\nu_i = 0$):* Trạng thái $i$ là trạng thái hấp thụ. Theo quy ước trong **Định nghĩa kiến tạo của Xích Markov thời gian liên tục**, $p_{ii} = 1$ và $p_{ij} = 0$ với mọi $j \ne i$, tức là $p_{ij} = \delta_{\{i=j\}}$.
+> * *Trường hợp $q_{ii} < 0$ ($\nu_i = -q_{ii} > 0$):* Theo quy ước của xích nhúng trong **Định nghĩa kiến tạo của Xích Markov thời gian liên tục**, quá trình không tự nhảy về chính nó tại thời điểm rời trạng thái nên $p_{ii} = 0$. Với $j \ne i$, từ định nghĩa $q_{ij} = \nu_i p_{ij}$ và tính chất tổng hàng bằng $0$ của $Q$ ($-q_{ii} = \nu_i = \sum_{k \ne i} q_{ik} > 0$), chia hai vế cho $\nu_i = -q_{ii} > 0$ ta thu được:
+> 
+> $$
+> p_{ij} = \frac{q_{ij}}{\nu_i} = \frac{q_{ij}}{-q_{ii}} = \frac{q_{ij}}{\displaystyle\sum_{k \ne i} q_{ik}}.
+> $$
+> 
+> Rõ ràng $p_{ij} \ge 0$ (do $q_{ij} \ge 0$ và $-q_{ii} > 0$) và $\sum_{j \ne i} p_{ij} = \frac{\sum_{j \ne i} q_{ij}}{-q_{ii}} = 1$, nên $\widetilde{P}$ là ma trận xác suất chuyển hợp lệ của xích nhúng.
+> 
+> **3. Tính đầy đủ thông tin của $Q$:** Hai mục (1) và (2) chứng tỏ ánh xạ $(\{\nu_i\}_{i \in E}, \widetilde{P}) \mapsto Q$ là một song ánh. Theo **Định nghĩa kiến tạo của Xích Markov thời gian liên tục**, cặp thành phần $(\{\nu_i\}_{i \in E}, \widetilde{P})$ (cùng điều kiện không bùng nổ) hoàn toàn xác định luật xác suất của CTMC trên toàn trục thời gian $[0, \infty)$; do đó ma trận $Q$ chứa đầy đủ mọi thông tin về sự tiến hóa của quá trình.
+
 > [!prp] (Khai triển tiệm cận xác suất chuyển và hệ phương trình vi phân Kolmogorov)
-> Giả sử CTMC thuần nhất $\{X(t), t \ge 0\}$ trên $E$ có tốc độ rời bị chặn đều: $\Lambda := \sup_{i \in E} \nu_i < \infty$ (điều này luôn thỏa mãn khi $E$ hữu hạn). Khi đó:
+> Giả sử CTMC thuần nhất $\{X(t), t \ge 0\}$ trên $E$ có tốc độ rời bị chặn đều: $\bar\nu := \sup_{i \in E} \nu_i < \infty$ (điều này luôn thỏa mãn khi $E$ hữu hạn). Khi đó:
 > 
 > 1. **Khai triển tiệm cận khi $h \to 0^+$ (tốc độ chuyển tức thời):**
 > 
@@ -446,10 +479,10 @@
 > $$
 
 > [!prf]
-> **(1)** Với $X(0) = i$, gọi $S_1 = T^{(1)} \sim \text{Exp}(\nu_i)$ là thời điểm nhảy đầu tiên và $S_2 = T^{(1)} + T^{(2)}$ là thời điểm nhảy thứ hai. Vì mỗi $T^{(r)}$ bị chặn dưới ngẫu nhiên bởi biến $\text{Exp}(\Lambda)$, xác suất có ít nhất hai bước nhảy trong $(0, h]$ thỏa mãn:
+> **(1)** Với $X(0) = i$, gọi $S_1 = T^{(1)} \sim \text{Exp}(\nu_i)$ là thời điểm nhảy đầu tiên và $S_2 = T^{(1)} + T^{(2)}$ là thời điểm nhảy thứ hai. Vì mỗi $T^{(r)}$ bị chặn dưới ngẫu nhiên bởi biến $\text{Exp}(\bar\nu)$, xác suất có ít nhất hai bước nhảy trong $(0, h]$ thỏa mãn:
 > 
 > $$
-> \mathbb{P}_i(S_2 \le h) \le \mathbb{P}\big(\text{Poisson}(\Lambda h) \ge 2\big) = 1 - e^{-\Lambda h} - \Lambda h e^{-\Lambda h} \le \frac{(\Lambda h)^2}{2} = o(h),
+> \mathbb{P}_i(S_2 \le h) \le \mathbb{P}\big(\text{Poisson}(\bar\nu h) \ge 2\big) = 1 - e^{-\bar\nu h} - \bar\nu h e^{-\bar\nu h} \le \frac{(\bar\nu h)^2}{2} = o(h),
 > $$
 > 
 > đều theo $i \in E$. Do đó:
@@ -469,7 +502,7 @@
 > \end{aligned}
 > $$
 > 
-> Vì $e^{-\Lambda h} \le e^{-\nu_i u} e^{-\nu_j(h-u)} \le 1$ với $u \in [0, h]$, tích phân trên nằm giữa $\nu_i h e^{-\Lambda h}$ và $\nu_i h$, nên bằng $\nu_i h + o(h)$. Nhân với $p_{ij}$ cho $P_{ij}(h) = \nu_i p_{ij} h + o(h) = q_{ij} h + o(h)$ đều theo $i, j$. Chia hai vế cho $h$ (sau khi trừ $P_{ij}(0) = \delta_{\{i=j\}}$) và cho $h \to 0^+$ cho công thức đạo hàm tại $0$.
+> Vì $e^{-\bar\nu h} \le e^{-\nu_i u} e^{-\nu_j(h-u)} \le 1$ với $u \in [0, h]$, tích phân trên nằm giữa $\nu_i h e^{-\bar\nu h}$ và $\nu_i h$, nên bằng $\nu_i h + o(h)$. Nhân với $p_{ij}$ cho $P_{ij}(h) = \nu_i p_{ij} h + o(h) = q_{ij} h + o(h)$ đều theo $i, j$. Chia hai vế cho $h$ (sau khi trừ $P_{ij}(0) = \delta_{\{i=j\}}$) và cho $h \to 0^+$ cho công thức đạo hàm tại $0$.
 > 
 > **(2)** *Chứng minh phương trình Kolmogorov tiến:* Áp dụng **Tính chất ma trận ngẫu nhiên và phương trình Chapman – Kolmogorov liên tục** tại mốc $t$ và tách riêng số hạng $k = j$:
 > 
@@ -489,7 +522,7 @@
 > P'_{ij}(t) = P_{ij}(t) q_{jj} + \sum_{k \ne j} P_{ik}(t) q_{kj} = \sum_{k \in E} P_{ik}(t) q_{kj} = \big(P(t)Q\big)_{ij}.
 > $$
 > 
-> Lập luận tương tự cho sai phân lùi $\frac{P_{ij}(t) - P_{ij}(t-h)}{h} = \sum_{k \in E} P_{ik}(t-h)\frac{P_{kj}(h) - \delta_{\{k=j\}}}{h}$ khi $0 < h < t$ kết hợp tính liên tục đều của $P_{ik}(\cdot)$ (suy ra từ $|P_{ik}(t) - P_{ik}(t-h)| \le 1 - P_{ii}(h) + \sum_{r \ne i} P_{ir}(h) \le 2\Lambda h \to 0$) cho đạo hàm trái trùng với đạo hàm phải. Ở cấp độ ma trận (khi $E$ hữu hạn hoặc $\|Q\|_\infty < \infty$), phép biến đổi trên chính là:
+> Lập luận tương tự cho sai phân lùi $\frac{P_{ij}(t) - P_{ij}(t-h)}{h} = \sum_{k \in E} P_{ik}(t-h)\frac{P_{kj}(h) - \delta_{\{k=j\}}}{h}$ khi $0 < h < t$ kết hợp tính liên tục đều của $P_{ik}(\cdot)$ (suy ra từ $|P_{ik}(t) - P_{ik}(t-h)| \le 1 - P_{ii}(h) + \sum_{r \ne i} P_{ir}(h) \le 2\bar\nu h \to 0$) cho đạo hàm trái trùng với đạo hàm phải. Ở cấp độ ma trận (khi $E$ hữu hạn hoặc $\|Q\|_\infty < \infty$), phép biến đổi trên chính là:
 > 
 > $$
 > P'(t) = \lim_{h \to 0} \frac{P(t+h) - P(t)}{h} = \lim_{h \to 0} \frac{P(t)P(h) - P(t)}{h} = P(t)\left(\lim_{h \to 0} \frac{P(h) - P(0)}{h}\right) = P(t)Q.
@@ -648,34 +681,96 @@
 > Vậy $Q$ thỏa mãn đầy đủ hai điều kiện của một $Q$-matrix.
 
 > [!prp] (Tiến hóa phân phối trạng thái vô điều kiện)
-> Cho CTMC thuần nhất $\{X(t), t \ge 0\}$ trên $E$ với họ ma trận chuyển $\{P(t), t \ge 0\}$ và ma trận sinh $Q$ ($\|Q\|_\infty < \infty$). Đặt $\lambda^{(0)} = (\lambda_i^{(0)})_{i \in E}$ là vector hàng biểu diễn **phân phối ban đầu** ($\lambda_i^{(0)} = \mathbb{P}(X(0) = i)$), và $\lambda^{(t)} = (\lambda_j^{(t)})_{j \in E}$ là vector hàng biểu diễn **phân phối vô điều kiện** tại thời điểm $t \ge 0$ ($\lambda_j^{(t)} = \mathbb{P}(X(t) = j)$). Khi đó:
+> Cho CTMC thuần nhất $\{X(t), t \ge 0\}$ trên $E$ với họ ma trận chuyển $\{P(t), t \ge 0\}$ và ma trận sinh $Q$ ($\|Q\|_\infty < \infty$). Đặt $\eta^{(0)} = (\eta_i^{(0)})_{i \in E}$ là vector hàng biểu diễn **phân phối ban đầu** ($\eta_i^{(0)} = \mathbb{P}(X(0) = i)$), và $\eta^{(t)} = (\eta_j^{(t)})_{j \in E}$ là vector hàng biểu diễn **phân phối vô điều kiện** tại thời điểm $t \ge 0$ ($\eta_j^{(t)} = \mathbb{P}(X(t) = j)$). Khi đó:
 > 
 > 1. Với mọi $t \ge 0$:
 > 
 > $$
-> \lambda_j^{(t)} = \sum_{i \in E} \lambda_i^{(0)} P_{ij}(t) \iff \lambda^{(t)} = \lambda^{(0)} P(t) = \lambda^{(0)} e^{tQ}.
+> \eta_j^{(t)} = \sum_{i \in E} \eta_i^{(0)} P_{ij}(t) \iff \eta^{(t)} = \eta^{(0)} P(t) = \eta^{(0)} e^{tQ}.
 > $$
 > 
-> 2. Vector hàm $t \mapsto \lambda^{(t)}$ thỏa mãn phương trình vi phân tuyến tính $\dfrac{d}{dt}\lambda^{(t)} = \lambda^{(t)} Q$ với điều kiện đầu $\lambda^{(0)}$.
+> 2. Vector hàm $t \mapsto \eta^{(t)}$ thỏa mãn phương trình vi phân tuyến tính $\dfrac{d}{dt}\eta^{(t)} = \eta^{(t)} Q$ với điều kiện đầu $\eta^{(0)}$.
 
 > [!prf]
 > **(1)** Cố định $t \ge 0$ và $j \in E$. Họ các biến cố xuất phát $\{X(0) = i\}_{i \in E}$ đôi một xung khắc và phủ kín không gian mẫu $\Omega$, lập thành một hệ đầy đủ. Áp dụng công thức xác suất toàn phần cho biến cố $\{X(t) = j\}$:
 > 
 > $$
-> \lambda_j^{(t)} = \mathbb{P}(X(t) = j) = \sum_{i \in E} \mathbb{P}(X(0) = i)\,\mathbb{P}\big(X(t) = j \;\big|\; X(0) = i\big) = \sum_{i \in E} \lambda_i^{(0)} P_{ij}(t)
+> \eta_j^{(t)} = \mathbb{P}(X(t) = j) = \sum_{i \in E} \mathbb{P}(X(0) = i)\,\mathbb{P}\big(X(t) = j \;\big|\; X(0) = i\big) = \sum_{i \in E} \eta_i^{(0)} P_{ij}(t)
 > $$
 > 
-> (các số hạng có $\lambda_i^{(0)} = 0$ bằng $0$ ở cả hai vế). Biểu thức vế phải chính là tọa độ thứ $j$ của tích giữa vector hàng $\lambda^{(0)}$ và ma trận $P(t) = e^{tQ}$, nên $\lambda^{(t)} = \lambda^{(0)} P(t) = \lambda^{(0)} e^{tQ}$.
+> (các số hạng có $\eta_i^{(0)} = 0$ bằng $0$ ở cả hai vế). Biểu thức vế phải chính là tọa độ thứ $j$ của tích giữa vector hàng $\eta^{(0)}$ và ma trận $P(t) = e^{tQ}$, nên $\eta^{(t)} = \eta^{(0)} P(t) = \eta^{(0)} e^{tQ}$.
 > 
-> **(2)** Lấy đạo hàm theo $t$ của $\lambda^{(t)} = \lambda^{(0)} P(t)$ (hợp lệ nhờ $\sum_{i \in E} \lambda_i^{(0)} = 1$ và tính hội tụ đều theo chuẩn hàng của $P'(t)$) rồi thay phương trình Kolmogorov tiến $P'(t) = P(t)Q$ từ **Tính chất nửa nhóm và nghiệm duy nhất của hệ phương trình Kolmogorov qua hàm mũ ma trận**:
+> **(2)** Lấy đạo hàm theo $t$ của $\eta^{(t)} = \eta^{(0)} P(t)$ (hợp lệ nhờ $\sum_{i \in E} \eta_i^{(0)} = 1$ và tính hội tụ đều theo chuẩn hàng của $P'(t)$) rồi thay phương trình Kolmogorov tiến $P'(t) = P(t)Q$ từ **Tính chất nửa nhóm và nghiệm duy nhất của hệ phương trình Kolmogorov qua hàm mũ ma trận**:
 > 
 > $$
-> \frac{d}{dt}\lambda^{(t)} = \lambda^{(0)} P'(t) = \lambda^{(0)} P(t) Q = \lambda^{(t)} Q.
+> \frac{d}{dt}\eta^{(t)} = \eta^{(0)} P'(t) = \eta^{(0)} P(t) Q = \eta^{(t)} Q.
 > $$
 
-> [!rem] (So sánh ma trận sinh $Q$ với sai phân $P - I$ và khối $Q$ chính tắc)
-> 1. **Đối ngẫu với xích Markov thời gian rời rạc:** Trên trục thời gian rời rạc, toán tử sinh động lực tương ứng với $Q = P'(0)$ là ma trận sai phân một bước $L := P - I$ (ngoài đường chéo $L_{ij} = p_{ij} \ge 0$, trên đường chéo $L_{ii} = -(1 - p_{ii}) \le 0$, tổng hàng bằng $0$), với phương trình tiến hóa $\Delta P^{(n)} = L P^{(n)}$ và nghiệm $P^{(n)} = (I + L)^n$. Về mặt trực quan, $Q$ đóng vai trò **vận tốc dòng chảy xác suất** giữa các trạng thái.
-> 2. **Tránh nhầm ký hiệu với dạng chính tắc trong DTMC:** Trong bài toán hấp thụ của xích Markov rời rạc, ký hiệu $Q$ thường dùng để chỉ khối ma trận xác suất chuyển con thu hẹp trên tập trạng thái thoáng qua $E_0$ (có $0 \le Q_{ij} \le 1$ và tổng hàng $\le 1$). Trong CTMC, $Q$ là ma trận tốc độ trên toàn không gian $E$ với đường chéo âm và tổng hàng bằng $0$.
+> [!obs] (Toán tử sinh trong thời gian rời rạc và thời gian liên tục)
+> Xét không gian trạng thái đếm được $E$, ma trận đơn vị $I$, và vector cột $\mathbf{1} = (1, 1, \dots)^\top$. Động lực tiến hóa của xích Markov thuần nhất trên cả hai trục thời gian đều được điều khiển bởi một **toán tử sinh** (*generator*) đóng vai trò vận tốc dòng chảy xác suất giữa các trạng thái:
+> 
+> 1. **Toán tử sinh rời rạc (Ma trận sai phân một bước $L$):** Đối với xích Markov thời gian rời rạc (DTMC) có ma trận chuyển một bước $P = (p_{ij})_{i, j \in E}$, **toán tử sinh rời rạc** được định nghĩa là ma trận sai phân $L := P - I$, với các phần tử:
+> 
+> $$
+> L_{ij} = p_{ij} \ge 0 \quad (i \ne j), \qquad L_{ii} = -(1 - p_{ii}) = -\sum_{j \ne i} p_{ij} \le 0, \qquad L\mathbf{1} = \mathbf{0}.
+> $$
+> 
+> Gọi $\Delta P^{(n)} := P^{(n+1)} - P^{(n)}$ là sai phân tiến theo bước $n \in \mathbb{N}$ (với $P^{(n)} = P^n$ và $P^{(0)} = I$). Khi đó họ $\{P^{(n)}\}_{n \ge 0}$ thỏa mãn phương trình sai phân tuyến tính (tương đương rời rạc của hệ phương trình Kolmogorov tiến và lùi) và có nghiệm tường minh:
+> 
+> $$
+> \Delta P^{(n)} = P^{(n)} L = L P^{(n)}, \qquad P^{(n)} = (I + L)^n = \sum_{k=0}^n \binom{n}{k} L^k, \qquad \forall n \in \mathbb{N}.
+> $$
+> 
+> 2. **Toán tử sinh liên tục (Ma trận cường độ chuyển $Q$):** Đối với xích Markov thời gian liên tục (CTMC) có họ ma trận chuyển $\{P(t)\}_{t \ge 0}$ (với $P(0) = I$ và tốc độ rời bị chặn đều $\sup_{i \in E} \nu_i < \infty$), **toán tử sinh liên tục** là đạo hàm phải của họ ma trận chuyển tại gốc thời gian, $Q := P'(0) = \lim_{h \to 0^+} \dfrac{P(h) - I}{h}$, với các phần tử:
+> 
+> $$
+> q_{ij} = \nu_i p_{ij} \ge 0 \quad (i \ne j), \qquad q_{ii} = -\nu_i = -\sum_{j \ne i} q_{ij} \le 0, \qquad Q\mathbf{1} = \mathbf{0},
+> 
+> $$
+> 
+> trong đó $\widetilde{P} = (p_{ij})_{i, j \in E}$ là ma trận xác suất chuyển của xích nhúng rời rạc.
+> 
+> $$
+> \frac{d}{dt}P(t) = P(t)Q = QP(t), \qquad P(t) = e^{tQ} = \sum_{k=0}^\infty \frac{t^k}{k!} Q^k, \qquad \forall t \ge 0.
+> $$
+> 
+> 3. **Đối chiếu trực quan và phân biệt ký hiệu:**
+>    * **Cấu trúc đại số và cân bằng dòng:** Cả $L$ và $Q$ đều thuộc lớp ma trận có phần tử ngoài đường chéo không âm (dòng xác suất chảy vào), phần tử trên đường chéo không dương (tổng dòng xác suất thoát ra), và tổng mỗi hàng bằng $0$ (bảo toàn xác suất). Tại trạng thái cân bằng, điều kiện phân phối dừng $\pi$ đều biểu diễn sự triệt tiêu của vận tốc biến thiên phân phối: $\pi P = \pi \iff \pi L = 0$ trong DTMC và $\pi P(t) = \pi \iff \pi Q = 0$ trong CTMC.
+>    * **Tránh nhầm ký hiệu với khối $Q$ chính tắc:** Trong bài toán hấp thụ của DTMC (xem **Dạng chính tắc của Ma trận chuyển (Canonical Form)** và **Ma trận Green và liên hệ với ma trận cơ bản trong bài toán hấp thụ**), ký hiệu $Q$ dùng để chỉ khối ma trận xác suất chuyển con thu hẹp trên tập trạng thái thoáng qua $E_0$, có $0 \le Q_{ij} \le 1$ và tổng hàng $\le 1$. Trong CTMC, $Q$ là ma trận tốc độ trên toàn không gian trạng thái $E$ với đường chéo âm và tổng hàng bằng $0$.
+
+> [!prf]
+> **1. Chứng minh cho toán tử sinh rời rạc $L = P - I$:**
+> * *Tính chất phần tử:* Với $i \ne j$, $I_{ij} = 0$ nên $L_{ij} = p_{ij} - 0 = p_{ij} \ge 0$. Với $i = j$, $I_{ii} = 1$ nên $L_{ii} = p_{ii} - 1 = -(1 - p_{ii}) \le 0$ (do $0 \le p_{ii} \le 1$). Nhân ma trận $L$ với vector cột $\mathbf{1}$ và sử dụng tính chất ma trận ngẫu nhiên $P\mathbf{1} = \mathbf{1}$, $I\mathbf{1} = \mathbf{1}$:
+> 
+> $$
+> L\mathbf{1} = (P - I)\mathbf{1} = P\mathbf{1} - I\mathbf{1} = \mathbf{1} - \mathbf{1} = \mathbf{0},
+> $$
+> 
+> tức là $\sum_{j \in E} L_{ij} = 0$ với mọi $i \in E$, suy ra $L_{ii} = -\sum_{j \ne i} L_{ij} = -\sum_{j \ne i} p_{ij}$.
+> * *Phương trình sai phân và nghiệm:* Theo phương trình Chapman – Kolmogorov rời rạc, $P^{(n+1)} = P^n P = P P^n$. Trừ hai vế cho $P^{(n)} = P^n I = I P^n$:
+> 
+> $$
+> \Delta P^{(n)} = P^{(n+1)} - P^{(n)} = P^n(P - I) = P^{(n)} L \quad \text{và} \quad \Delta P^{(n)} = (P - I)P^n = L P^{(n)}.
+> $$
+> 
+> Từ định nghĩa $L = P - I \iff P = I + L$, lấy lũy thừa bậc $n \in \mathbb{N}$ và áp dụng khai triển nhị thức Newton cho cặp ma trận giao hoán $(I, L)$ ($IL = LI = L$), ta thu được:
+> 
+> $$
+> P^{(n)} = P^n = (I + L)^n = \sum_{k=0}^n \binom{n}{k} I^{n-k} L^k = \sum_{k=0}^n \binom{n}{k} L^k.
+> $$
+> 
+> **2. Chứng minh cho toán tử sinh liên tục $Q = P'(0)$:**
+> Các tính chất phần tử của $Q$ và hệ phương trình vi phân Kolmogorov tiến/lùi suy ra từ **Khai triển tiệm cận xác suất chuyển và hệ phương trình vi phân Kolmogorov**, còn biểu diễn nghiệm duy nhất $P(t) = e^{tQ}$ được thiết lập trong **Tính chất nửa nhóm và nghiệm duy nhất của hệ phương trình Kolmogorov qua hàm mũ ma trận** và **Đặc trưng tương đương của Q-matrix qua tính ngẫu nhiên của hàm mũ ma trận**.
+> 
+> Hơn nữa, $e^{tQ}$ chính là giới hạn liên tục của toán tử rời rạc: chia đoạn $[0, t]$ thành $n$ bước nhỏ độ dài $h = \frac{t}{n}$, sử dụng xấp xỉ bậc nhất $P\big(\frac{t}{n}\big) = I + \frac{t}{n}Q + o\big(\frac{1}{n}\big)$ và tính chất nửa nhóm $P(t) = \big[P\big(\frac{t}{n}\big)\big]^n$, cho $n \to \infty$ (theo chuẩn hàng $\|\cdot\|_\infty$) ta được:
+> 
+> $$
+> P(t) = \lim_{n \to \infty} \left(I + \frac{t}{n}Q + o\Big(\frac{1}{n}\Big)\right)^n = \lim_{n \to \infty} \left(I + \frac{t}{n}Q\right)^n = e^{tQ}.
+> $$
+> 
+> **3. Chứng minh điều kiện cân bằng dòng:**
+> * Trong DTMC, với phân phối $\pi = (\pi_i)_{i \in E}$, ta có $\pi L = \pi(P - I) = \pi P - \pi$, nên $\pi P = \pi \iff \pi L = 0$.
+> * Trong CTMC, $\pi P(t) = \pi$ ($\forall t \ge 0$) $\iff \pi Q = 0$ sẽ được chứng minh trong **Phân phối dừng và phương trình cân bằng của Xích Markov thời gian liên tục** sau đây.
 
 > [!prp] (Phân phối dừng và phương trình cân bằng của Xích Markov thời gian liên tục)
 > Cho CTMC thuần nhất $\{X(t), t \ge 0\}$ với họ ma trận chuyển $\{P(t), t \ge 0\}$ và ma trận cường độ chuyển $Q = (q_{ij})_{i,j \in E}$ (với $\sup_{i \in E} \nu_i < \infty$). Một phân phối xác suất $\pi = (\pi_i)_{i \in E}$ ($\pi_i \ge 0$, $\sum_{i \in E} \pi_i = 1$) được gọi là **phân phối dừng** (*stationary distribution*) nếu $\pi P(t) = \pi$ với mọi $t \ge 0$. Khi đó:
@@ -725,7 +820,7 @@
 > $$
 
 > [!prf]
-> Trong quá trình Poisson tốc độ $\lambda$, khoảng thời gian giữa hai sự kiện liên tiếp là các biến ngẫu nhiên độc lập có phân phối $\text{Exp}(\lambda)$ và mỗi sự kiện làm trạng thái tăng đúng $1$ đơn vị ($i \to i+1$), nên $\{N(t), t \ge 0\}$ khớp chính xác với **Định nghĩa kiến tạo của Xích Markov thời gian liên tục** với $\nu_i = \lambda$ và $p_{i, i+1} = 1$.
+> Trong quá trình Poisson tốc độ $\lambda$, khoảng thời gian giữa hai sự kiện liên tiếp là các biến ngẫu nhiên độc lập có phân phối ${} \text{Exp}(\bar\nu)$ và mỗi sự kiện làm trạng thái tăng đúng $1$ đơn vị ($i \to i+1$), nên $\{N(t), t \ge 0\}$ khớp chính xác với **Định nghĩa kiến tạo của Xích Markov thời gian liên tục** với $\nu_i = \lambda$ và $p_{i, i+1} = 1$.
 > 
 > Với $j < i$, quỹ đạo không giảm nên $P_{ij}(t) = 0$. Với $j \ge i$, do tính chất số gia dừng và phân phối Poisson của gia số trên $(0, t]$:
 > 
@@ -761,237 +856,256 @@
 
 # IV. Các phương pháp xác định ma trận chuyển $P(t)$ từ ma trận sinh $Q$
 
-> [!prp] (Phương pháp trị riêng và điều kiện đầu tại $t = 0$)
-> Giả sử CTMC thuần nhất trên không gian trạng thái hữu hạn $E$ có $|E| = d$ trạng thái và ma trận sinh $Q$ có $d$ trị riêng thực (hoặc phức) phân biệt $\lambda_1, \lambda_2, \dots, \lambda_d$. Khi đó:
+> [!rem] (Bài toán và hai hướng tiếp cận)
+> Ta đã biết $P(t) = e^{tQ}$ (xem **Tính chất nửa nhóm và nghiệm duy nhất của hệ phương trình Kolmogorov qua hàm mũ ma trận**), nhưng chuỗi $\sum_n \frac{t^n}{n!}Q^n$ chưa cho công thức tường minh của từng $P_{ij}(t)$. Trong phần này, ta xét $E = \{1, \dots, d\}$ hữu hạn và dùng hai cách đưa bài toán về đại số tuyến tính: rút $e^{tQ}$ về tổ hợp của các lũy thừa $Q$ nhờ phổ của $Q$, hoặc biến hệ vi phân Kolmogorov thành hệ đại số bằng biến đổi Laplace.
 > 
-> 1. Với mọi cặp trạng thái $i, j \in E$, phần tử $P_{ij}(t) = (e^{tQ})_{ij}$ có dạng tổ hợp tuyến tính của các hàm mũ theo trị riêng:
+> Các kết quả được phát biểu cho ma trận vuông $A$ cỡ $d$ rồi áp dụng với $A = Q$ (khi đó $e^{tA} = P(t)$). Ta ký hiệu $\theta_m$ là các trị riêng, $s$ là biến Laplace, và $\lambda$ chỉ dùng cho tốc độ trong các mô hình.
+
+> [!obs] (Hướng phổ: rút $e^{tQ}$ về đa thức của $Q$)
+> Khi biết các trị riêng của $Q$, ta rút được $e^{tQ}$ về một đa thức của $Q$ có bậc nhỏ hơn $d$. Nếu các trị riêng đều đơn thì $Q$ chéo hóa được và mọi thứ quy về nội suy Lagrange.
+
+> [!thm] (Nội suy Lagrange – Sylvester và hệ Vandermonde cho trị riêng đơn)
+> Giả sử $A$ có $d$ trị riêng đôi một phân biệt $\theta_1, \dots, \theta_d$. Đặt đa thức Lagrange $\ell_m(x) = \prod_{r \ne m}\frac{x - \theta_r}{\theta_m - \theta_r}$ và **ma trận thành phần phổ**
 > 
 > $$
-> P_{ij}(t) = \sum_{m=1}^d c_m e^{\lambda_m t}, \qquad \forall t \ge 0.
+> Z_m := \ell_m(A) = \prod_{r \ne m}\frac{A - \theta_r I}{\theta_m - \theta_r}.
 > $$
 > 
-> 2. Bộ hệ số $(c_1, \dots, c_d)$ được xác định duy nhất bằng cách giải hệ $d$ phương trình tuyến tính thu được từ các đạo hàm bậc $k = 0, 1, \dots, d - 1$ tại $t = 0$:
+> Khi đó:
+> 
+> 1. $A^k = \sum_{m=1}^d \theta_m^k Z_m$ với mọi $k \in \mathbb{N}$, và $\sum_m Z_m = I$.
+> 2. Với mọi $t \in \mathbb{R}$: $e^{tA} = \sum_{m=1}^d e^{\theta_m t}Z_m$.
+> 3. Với mỗi cặp $(i, j)$, $(e^{tA})_{ij} = \sum_m c_m e^{\theta_m t}$ với $c_m = (Z_m)_{ij}$, và $(c_1, \dots, c_d)$ là **nghiệm duy nhất** của hệ
 > 
 > $$
-> \sum_{m=1}^d c_m \lambda_m^k = (Q^k)_{ij}, \qquad k = 0, 1, \dots, d - 1
+> \sum_{m=1}^d c_m\theta_m^k = (A^k)_{ij}, \qquad k = 0, 1, \dots, d-1.
 > $$
-> 
-> (với quy ước $Q^0 = I$ và $0^0 = 1$).
 
 > [!prf]
-> **(1)** Vì ma trận vuông $Q$ cỡ $d \times d$ có $d$ trị riêng đôi một phân biệt $\lambda_1, \dots, \lambda_d$ nên $Q$ chéo hóa được: tồn tại ma trận khả nghịch $V$ sao cho $Q = V D V^{-1}$ với $D = \operatorname{diag}(\lambda_1, \dots, \lambda_d)$. Theo **Chuẩn hàng và sự hội tụ của hàm mũ ma trận**, ta có:
+> Vì $A$ có $d$ trị riêng phân biệt nên chéo hóa được: $A = VDV^{-1}$, $D = \operatorname{diag}(\theta_1, \dots, \theta_d)$. Với đa thức $g$ bất kỳ, $A^n = VD^nV^{-1}$ cho $g(A) = Vg(D)V^{-1}$ với $g(D) = \operatorname{diag}(g(\theta_1), \dots, g(\theta_d))$.
+> 
+> Lấy $g = \ell_m$. Do $\ell_m(\theta_n) = \delta_{\{m=n\}}$ nên $\ell_m(D) = E_{mm}$ (ma trận chỉ có phần tử $(m,m)$ bằng $1$), tức $Z_m = VE_{mm}V^{-1}$.
+> 
+> **(1)** Ta có $D^k = \sum_m \theta_m^k E_{mm}$ và $I = \sum_m E_{mm}$. Nhân $V$ bên trái, $V^{-1}$ bên phải:
 > 
 > $$
-> P(t) = e^{tQ} = V \operatorname{diag}\big(e^{\lambda_1 t}, \dots, e^{\lambda_d t}\big) V^{-1}.
+> A^k = VD^kV^{-1} = \sum_m \theta_m^k VE_{mm}V^{-1} = \sum_m \theta_m^k Z_m, \qquad I = \sum_m Z_m.
 > $$
 > 
-> Khai triển tích ma trận tại vị trí hàng $i$, cột $j$ cho $P_{ij}(t) = \sum_{m=1}^d V_{im} (V^{-1})_{mj} e^{\lambda_m t}$. Đặt $c_m := V_{im}(V^{-1})_{mj}$ ta được biểu diễn tổ hợp tuyến tính.
+> **(2)** Theo phần (3) của **Chuẩn hàng và sự hội tụ của hàm mũ ma trận**, $e^{tA} = Ve^{tD}V^{-1}$, mà $e^{tD} = \sum_m e^{\theta_m t}E_{mm}$. Do đó $e^{tA} = \sum_m e^{\theta_m t}Z_m$.
 > 
-> **(2)** Lấy đạo hàm bậc $k$ theo $t$ của $P_{ij}(t) = \sum_{m=1}^d c_m e^{\lambda_m t}$ rồi thay $t = 0$:
-> 
-> $$
-> \left.\frac{d^k}{dt^k}P_{ij}(t)\right|_{t=0} = \sum_{m=1}^d c_m \lambda_m^k.
-> $$
-> 
-> Mặt khác, theo **Biểu diễn ma trận mũ và đặc trưng tương đương của Q-matrix**, $\left.\frac{d^k}{dt^k}P(t)\right|_{t=0} = Q^k$. Đối chiếu phần tử hàng $i$, cột $j$ hai vế với $k = 0, 1, \dots, d - 1$ cho hệ phương trình tuyến tính xác định $(c_1, \dots, c_d)$. Ma trận hệ số là ma trận Vandermonde $W = (\lambda_m^k)_{0 \le k \le d-1,\, 1 \le m \le d}$ có định thức $\det W = \prod_{1 \le u < v \le d} (\lambda_v - \lambda_u) \ne 0$, nên nghiệm $(c_1, \dots, c_d)$ tồn tại và duy nhất.
+> **(3)** Dạng của $(e^{tA})_{ij}$ là phần tử $(i, j)$ của (2). Lấy phần tử $(i, j)$ của (1) cho hệ phương trình đã nêu. Về tính duy nhất, giả sử $(c_m')$ cũng là nghiệm và đặt $\delta_m = c_m - c_m'$. Khi đó $\sum_m \delta_m\theta_m^k = 0$ với $k = 0, \dots, d-1$, nên $\sum_m \delta_m g(\theta_m) = 0$ với mọi đa thức $g$ bậc $\le d-1$. Chọn $g = \ell_n$ ta được $\delta_n = 0$ với mọi $n$.
 
-> [!def] (Biến đổi Laplace và Ma trận Resolvent)
-> 1. **Biến đổi Laplace:** Cho hàm số $f: [0, \infty) \to \mathbb{R}$ bị chặn hoặc khả tích trên $[0, \infty)$. **Biến đổi Laplace** của $f$, ký hiệu $\hat{f}$, là hàm số xác định với mọi $\lambda > 0$ bởi:
+> [!obs] (Quy trình ba bước tìm $P_{ij}(t)$ bằng hệ Vandermonde)
+> Từ **Nội suy Lagrange – Sylvester và hệ Vandermonde cho trị riêng đơn**, ta tìm $P_{ij}(t)$ theo ba bước:
 > 
-> $$
-> \hat{f}(\lambda) := \int_0^\infty e^{-\lambda t} f(t)\,dt.
-> $$
-> 
-> Đặc biệt, với hàm mũ $f(t) = e^{-ct}$ ($c \in \mathbb{R}$), ta có:
-> 
-> $$
-> \hat{f}(\lambda) = \int_0^\infty e^{-\lambda t} e^{-ct}\,dt = \int_0^\infty e^{-(\lambda + c)t}\,dt = \frac{1}{\lambda + c}, \qquad \forall \lambda > \max(0, -c).
-> $$
-> 
-> 2. **Tính duy nhất của biến đổi Laplace:** Nếu hai hàm liên tục (hoặc *càdlàg*) bị chặn $f, g: [0, \infty) \to \mathbb{R}$ thỏa mãn $\hat{f}(\lambda) = \hat{g}(\lambda)$ với mọi $\lambda > 0$ đủ lớn thì $f(t) = g(t)$ với mọi $t \ge 0$.
-> 3. **Ma trận Resolvent:** Đối với họ ma trận chuyển $\{P(t), t \ge 0\}$ của một CTMC, **ma trận Resolvent** $R(\lambda) = \big(r_{ij}(\lambda)\big)_{i, j \in E}$ với $\lambda > 0$ được định nghĩa là biến đổi Laplace theo từng phần tử của $P(t)$:
-> 
-> $$
-> R(\lambda) := \int_0^\infty e^{-\lambda t} P(t)\,dt \iff r_{ij}(\lambda) = \int_0^\infty e^{-\lambda t} P_{ij}(t)\,dt = \hat{P}_{ij}(\lambda).
-> $$
+> 1. Phân tích $\det(sI - Q)$ để tìm $d$ trị riêng đôi một phân biệt $\theta_1, \dots, \theta_d$ (luôn có $\theta = 0$ vì $Q\mathbf{1} = \mathbf{0}$).
+> 2. Tính các phần tử $(Q^k)_{ij}$ với $k = 0, 1, \dots, d-1$ (với $Q^0 = I$) và lập hệ $\sum_{m=1}^d c_m\theta_m^k = (Q^k)_{ij}$. Đây chính là điều kiện $\frac{d^k}{dt^k}P_{ij}(t)\big|_{t=0} = (Q^k)_{ij}$ trong **Tính chất nửa nhóm và nghiệm duy nhất của hệ phương trình Kolmogorov qua hàm mũ ma trận**, và ma trận hệ số Vandermonde khả nghịch nên nghiệm $(c_1, \dots, c_d)$ duy nhất.
+> 3. Giải hệ tìm $c_m$ rồi đọc $P_{ij}(t) = \sum_{m=1}^d c_m e^{\theta_m t}$. Ta chỉ cần trị riêng và các lũy thừa $Q^k$, không cần tìm vector riêng.
 
-> [!thm] (Biểu diễn đại số của ma trận Resolvent)
-> Cho CTMC thuần nhất trên không gian trạng thái $E$ có ma trận sinh $Q$ thỏa $\|Q\|_\infty < \infty$.
-> 
-> 1. Với mọi $\lambda > 0$ không phải là trị riêng của $Q$ (đặc biệt với mọi $\lambda > \|Q\|_\infty$), ma trận $\lambda I - Q$ khả nghịch và ma trận Resolvent cho bởi:
-> 
-> $$
-> R(\lambda) = (\lambda I - Q)^{-1}.
-> $$
-> 
-> 2. Khi $E$ hữu hạn ($|E| = d$), với mọi $i, j \in E$:
+> [!rem] (Trị riêng bội và khối Jordan)
+> Khi có trị riêng bội, $Q$ có thể không chéo hóa được và ta cần dạng chuẩn Jordan. Khối Jordan cỡ $k$ ứng với $\theta$ là $J_k(\theta) = \theta I_k + N_k$, trong đó $(N_k)_{a,a+1} = 1$ và các phần tử còn lại bằng $0$. Việc tính hàm mũ của khối Jordan rất đơn giản vì phần lũy linh $N_k$ triệt tiêu ở một lũy thừa hữu hạn.
+
+> [!lem] (Hàm mũ của khối Jordan)
+> Với khối Jordan $J_k(\theta) = \theta I_k + N_k$, ta có $N_k^k = 0$ và với mọi $t \in \mathbb{R}$:
 > 
 > $$
-> r_{ij}(\lambda) = \frac{(-1)^{i+j}}{\det(\lambda I - Q)}\,|M_{ji}|,
+> e^{tJ_k(\theta)} = e^{\theta t}\sum_{l=0}^{k-1}\frac{t^l}{l!}N_k^l.
 > $$
 > 
-> trong đó $M_{ji}$ là ma trận con cấp $(d - 1) \times (d - 1)$ thu được từ ma trận $(\lambda I - Q)$ bằng cách bỏ đi hàng $j$ và cột $i$.
+> Đặc biệt, nếu $A = \theta I + N$ với $N^2 = 0$ (khối cỡ $2$) thì
+> 
+> $$
+> e^{tA} = e^{\theta t}\big(I + tN\big) = e^{\theta t}\big(I + t(A - \theta I)\big).
+> $$
+> 
+> Hơn nữa, nếu $A = VJV^{-1}$ với $J$ chéo khối gồm các khối Jordan thì $e^{tA} = Ve^{tJ}V^{-1}$, trong đó $e^{tJ}$ chéo khối với các khối $e^{tJ_k(\theta)}$.
 
 > [!prf]
-> **(1)** Theo **Biểu diễn ma trận mũ và đặc trưng tương đương của Q-matrix**, $P(t) = e^{tQ}$. Với $\lambda > \|Q\|_\infty$, sử dụng **Chuẩn hàng và sự hội tụ của hàm mũ ma trận**, vì $-\lambda I$ và $Q$ giao hoán nên $e^{-\lambda t} e^{tQ} = e^{-(\lambda I - Q)t}$ và:
+> Gọi $e_1, \dots, e_k$ là cơ sở chính tắc. Từ $(N_k)_{a, a+1} = 1$ ta có $N_ke_b = e_{b-1}$ (quy ước $e_0 = 0$), nên quy nạp cho $N_k^le_b = e_{b-l}$, và do đó $N_k^k = 0$.
+> 
+> Vì $\theta tI_k$ giao hoán với $tN_k$, phần (3) của **Chuẩn hàng và sự hội tụ của hàm mũ ma trận** cho
 > 
 > $$
-> \big\|e^{-(\lambda I - Q)t}\big\|_\infty \le e^{-\lambda t} \|e^{tQ}\|_\infty \le e^{-(\lambda - \|Q\|_\infty)t} \xrightarrow[t \to \infty]{} 0,
+> e^{tJ_k(\theta)} = e^{\theta t}e^{tN_k} = e^{\theta t}\sum_{l=0}^\infty\frac{t^l}{l!}N_k^l = e^{\theta t}\sum_{l=0}^{k-1}\frac{t^l}{l!}N_k^l.
 > $$
 > 
-> do đó tích phân suy rộng $R(\lambda) = \int_0^\infty e^{-(\lambda I - Q)t}\,dt$ hội tụ tuyệt đối. Hơn nữa:
-> 
-> $$
-> (\lambda I - Q) R(\lambda) = \int_0^\infty (\lambda I - Q) e^{-(\lambda I - Q)t}\,dt = \Big[-e^{-(\lambda I - Q)t}\Big]_{t=0}^{t=\infty} = \mathbf{0} - (-I) = I.
-> $$
-> 
-> Hoàn toàn tương tự, $R(\lambda)(\lambda I - Q) = I$, chứng tỏ $\lambda I - Q$ khả nghịch và $R(\lambda) = (\lambda I - Q)^{-1}$. Khi $E$ hữu hạn, cả hai vế đều là hàm phân thức hữu tỉ theo $\lambda$, nên theo nguyên lý thác triển giải tích đẳng thức $R(\lambda) = (\lambda I - Q)^{-1}$ đúng với mọi $\lambda > 0$ không phải là trị riêng của $Q$ (tức $\det(\lambda I - Q) \ne 0$).
-> 
-> **(2)** Trên không gian hữu hạn $d$ trạng thái, áp dụng công thức nghịch đảo ma trận qua ma trận phụ hợp (*adjugate matrix*):
-> 
-> $$
-> R(\lambda) = (\lambda I - Q)^{-1} = \frac{1}{\det(\lambda I - Q)}\,\operatorname{adj}(\lambda I - Q).
-> $$
-> 
-> Phần tử nằm ở hàng $i$, cột $j$ của ma trận phụ hợp $\operatorname{adj}(\lambda I - Q)$ chính là phần phụ đại số tại vị trí chuyển vị $(j, i)$, tức $(-1)^{j+i} |M_{ji}| = (-1)^{i+j}|M_{ji}|$, suy ra công thức cần chứng minh.
+> Trường hợp riêng $k = 2$ cho công thức $e^{\theta t}(I + tN)$ với $N = A - \theta I$. Cuối cùng, lũy thừa của ma trận chéo khối là chéo khối với các khối được lũy thừa riêng. Chuỗi của $e^{tJ}$ vì thế tách theo từng khối, còn $A^n = VJ^nV^{-1}$ cho $e^{tA} = Ve^{tJ}V^{-1}$.
 
-> [!obs] (Quy trình 3 bước tìm $P(t)$ qua biến đổi Laplace ngược)
-> Để xác định xác suất chuyển $P_{ij}(t)$ từ ma trận sinh $Q$ trên không gian trạng thái hữu hạn $E$ bằng phương pháp Resolvent:
-> 
-> 1. **Tìm các trị riêng của $Q$:** Giải đa thức đặc trưng $\det(\lambda I - Q) = 0$.
-> 2. **Tính phần tử Resolvent $r_{ij}(\lambda)$:** Áp dụng công thức phần phụ đại số $r_{ij}(\lambda) = \dfrac{(-1)^{i+j}}{\det(\lambda I - Q)}|M_{ji}|$ (hoặc tìm trực tiếp nghịch đảo $(\lambda I - Q)^{-1}$).
-> 3. **Khai triển phân thức hữu tỉ và nghịch đảo Laplace:** Phân tích $r_{ij}(\lambda)$ thành tổng các phân thức đơn giản dạng $\sum_m \dfrac{a_m}{\lambda + c_m}$, sau đó đối chiếu với cặp biến đổi $\dfrac{1}{\lambda + c} \longleftrightarrow e^{-ct}$ và dùng tính duy nhất của biến đổi Laplace để suy ra $P_{ij}(t) = \sum_m a_m e^{-c_m t}$.
+> [!obs] (Ý tưởng nội suy Hermite cho trị riêng bội)
+> Công thức $e^{tA} = e^{\theta t}\big(I + t(A - \theta I)\big)$ ở trường hợp khối cỡ $2$ chính là $h_t(A)$ với $h_t(x) = e^{\theta t}\big(1 + t(x - \theta)\big)$. Đa thức bậc $1$ này khớp **giá trị và đạo hàm** của $f_t(x) = e^{tx}$ tại $\theta$: $h_t(\theta) = e^{\theta t}$ và $h_t'(\theta) = te^{\theta t} = f_t'(\theta)$. Tổng quát, nếu $\theta_m$ có bội cần xét là $k_m$ thì ta chọn đa thức $h_t$ khớp $f_t$ cùng $k_m - 1$ đạo hàm đầu tại mỗi $\theta_m$ và có $e^{tA} = h_t(A)$ (**nội suy Hermite**). Phiên bản đơn giản này là mở rộng tự nhiên của nội suy Lagrange, và mỗi trị riêng bội sinh ra các số hạng dạng $t^le^{\theta t}$.
 
-> [!exm] (Xích Markov liên tục đối xứng hai trạng thái)
-> Xét CTMC thuần nhất $\{X(t), t \ge 0\}$ trên không gian trạng thái $E = \{0, 1\}$, trong đó thời gian lưu lại ở mỗi trạng thái trước khi chuyển sang trạng thái còn lại tuân theo phân phối $\text{Exp}(\lambda)$ ($\lambda > 0$), tức $\nu_0 = \nu_1 = \lambda$ và $p_{01} = p_{10} = 1$. Ta xác định ma trận chuyển $P(t)$ bằng ba cách:
-> 
-> 1. **Cách 1 — Giải phương trình vi phân Kolmogorov:**
->    Ma trận cường độ chuyển là $Q = \begin{pmatrix} -\lambda & \lambda \\ \lambda & -\lambda \end{pmatrix}$. Theo **Khai triển tiệm cận xác suất chuyển và hệ phương trình vi phân Kolmogorov**, phương trình Kolmogorov tiến cho $P_{00}(t)$ là:
+> [!exm] (Trị riêng bội $2 \times 2$: khối thoáng qua của xích hai giai đoạn cùng tốc độ)
+> Xét CTMC trên $E = \{0, 1, 2\}$: từ $0$ nhảy sang $1$ với tốc độ $\lambda$, từ $1$ nhảy sang $2$ với tốc độ $\lambda$, và $2$ là trạng thái hấp thụ. Khi đó
 > 
 > $$
-> P'_{00}(t) = -\lambda P_{00}(t) + \lambda P_{01}(t).
+> Q = \begin{pmatrix}-\lambda & \lambda & 0 \\ 0 & -\lambda & \lambda \\ 0 & 0 & 0\end{pmatrix} = \begin{pmatrix}A_0 & \mathbf{a} \\ \mathbf{0}^\top & 0\end{pmatrix}, \qquad A_0 = \begin{pmatrix}-\lambda & \lambda \\ 0 & -\lambda\end{pmatrix}.
 > $$
 > 
->    Vì $P(t)$ là ma trận ngẫu nhiên nên $P_{01}(t) = 1 - P_{00}(t)$, thay vào thu được phương trình vi phân tuyến tính cấp một:
+> **Rút về khối thoáng qua.** Quy nạp theo $n \ge 1$ cho $Q^n = \begin{pmatrix}A_0^n & A_0^{n-1}\mathbf{a} \\ \mathbf{0}^\top & 0\end{pmatrix}$. Thật vậy, nếu đúng với $n$ thì
 > 
 > $$
-> P'_{00}(t) + 2\lambda P_{00}(t) = \lambda.
+> Q^{n+1} = Q^nQ = \begin{pmatrix}A_0^{n+1} & A_0^n\mathbf{a} \\ \mathbf{0}^\top & 0\end{pmatrix}.
 > $$
 > 
->    Nhân hai vế với thừa số tích phân $e^{2\lambda t}$:
+> Do đó khối trên-trái của $e^{tQ} = \sum_n\frac{t^n}{n!}Q^n$ là $e^{tA_0}$, tức $P_{ij}(t) = (e^{tA_0})_{ij}$ với $i, j \in \{0, 1\}$, và $P_{i2}(t) = 1 - P_{i0}(t) - P_{i1}(t)$.
+> 
+> $A_0$ chỉ có trị riêng $\theta = -\lambda$ (bội đại số $2$) và $A_0 \ne -\lambda I$, nên $A_0$ không chéo hóa được. Ta tính $e^{tA_0}$ bằng hai cách.
+> 
+> **Cách 1 (Jordan).** Chọn $V = \operatorname{diag}(\lambda, 1)$ và $J = \begin{pmatrix}-\lambda & 1 \\ 0 & -\lambda\end{pmatrix} = J_2(-\lambda)$. Nhân ra: $(VJV^{-1})_{01} = \lambda \cdot 1 \cdot 1 = \lambda$ và các phần tử còn lại giữ nguyên, nên $A_0 = VJV^{-1}$. Theo **Hàm mũ của khối Jordan**, $e^{tJ} = e^{-\lambda t}\begin{pmatrix}1 & t \\ 0 & 1\end{pmatrix}$, suy ra
 > 
 > $$
-> \frac{d}{dt}\Big[e^{2\lambda t} P_{00}(t)\Big] = \lambda e^{2\lambda t}.
+> e^{tA_0} = Ve^{tJ}V^{-1} = e^{-\lambda t}\begin{pmatrix}1 & \lambda t \\ 0 & 1\end{pmatrix}.
 > $$
 > 
->    Lấy tích phân từ $0$ đến $t$ với điều kiện đầu $P_{00}(0) = 1$:
+> **Cách 2 (Hermite).** Đặt $N = A_0 + \lambda I = \begin{pmatrix}0 & \lambda \\ 0 & 0\end{pmatrix}$, khi đó $N^2 = 0$. Đa thức Hermite $h_t(x) = e^{-\lambda t}\big(1 + t(x + \lambda)\big)$ cho
 > 
 > $$
-> e^{2\lambda t} P_{00}(t) - 1 = \int_0^t \lambda e^{2\lambda u}\,du = \frac{e^{2\lambda t} - 1}{2} \implies P_{00}(t) = \frac{1 + e^{-2\lambda t}}{2}.
+> e^{tA_0} = h_t(A_0) = e^{-\lambda t}(I + tN) = e^{-\lambda t}\begin{pmatrix}1 & \lambda t \\ 0 & 1\end{pmatrix},
 > $$
 > 
->    Từ đó $P_{01}(t) = 1 - P_{00}(t) = \frac{1 - e^{-2\lambda t}}{2}$. Do tính đối xứng giữa hai trạng thái $0$ và $1$, ta cũng có $P_{11}(t) = P_{00}(t)$ và $P_{10}(t) = P_{01}(t)$.
+> trùng với Cách 1.
 > 
-> 2. **Cách 2 — Khai triển chuỗi ma trận mũ:**
->    Viết $Q = \lambda(J - I)$ với $J = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ thỏa $J^{2n} = I$ và $J^{2n+1} = J$. Vì $J$ và $-I$ giao hoán:
-> 
-> $$
-> P(t) = e^{tQ} = e^{-\lambda t} e^{\lambda t J} = e^{-\lambda t}\left(\sum_{n=0}^\infty \frac{(\lambda t)^{2n}}{(2n)!} I + \sum_{n=0}^\infty \frac{(\lambda t)^{2n+1}}{(2n+1)!} J\right) = e^{-\lambda t}\big(\cosh(\lambda t)I + \sinh(\lambda t)J\big),
-> $$
-> 
->    trùng khớp với công thức trên qua $\cosh(x) = \frac{e^x + e^{-x}}{2}$ và $\sinh(x) = \frac{e^x - e^{-x}}{2}$.
-> 
-> 3. **Cách 3 — Dùng ma trận Resolvent:**
->    Với tham số biến đổi Laplace $s > 0$, ta có $\det(sI - Q) = (s + \lambda)^2 - \lambda^2 = s(s + 2\lambda)$ và theo **Biểu diễn đại số của ma trận Resolvent**:
-> 
-> $$
-> R(s) = (sI - Q)^{-1} = \frac{1}{s(s + 2\lambda)} \begin{pmatrix} s + \lambda & \lambda \\ \lambda & s + \lambda \end{pmatrix} = \begin{pmatrix} \dfrac{1/2}{s} + \dfrac{1/2}{s + 2\lambda} & \dfrac{1/2}{s} - \dfrac{1/2}{s + 2\lambda} \\[10pt] \dfrac{1/2}{s} - \dfrac{1/2}{s + 2\lambda} & \dfrac{1/2}{s} + \dfrac{1/2}{s + 2\lambda} \end{pmatrix}.
-> $$
-> 
->    Lấy biến đổi Laplace ngược từng phần tử thu được:
-> 
-> $$
-> P(t) = \begin{pmatrix} \dfrac{1 + e^{-2\lambda t}}{2} & \dfrac{1 - e^{-2\lambda t}}{2} \\[8pt] \dfrac{1 - e^{-2\lambda t}}{2} & \dfrac{1 + e^{-2\lambda t}}{2} \end{pmatrix}.
-> $$
-> 
->    Cho $t \to \infty$, vì $e^{-2\lambda t} \to 0$ nên $\lim_{t \to \infty} P_{ij}(t) = \frac{1}{2}$ với mọi $i, j \in \{0, 1\}$, khớp với phân phối dừng duy nhất $\pi = \left(\frac{1}{2}, \frac{1}{2}\right)$.
+> **Kết luận và kiểm tra.** $P_{00}(t) = P_{11}(t) = e^{-\lambda t}$, $P_{10}(t) = 0$, $P_{01}(t) = \lambda te^{-\lambda t}$ và $P_{02}(t) = 1 - e^{-\lambda t}(1 + \lambda t)$. Giá trị $P_{01}(t)$ khớp với công thức Poisson $e^{-\lambda t}\frac{(\lambda t)^1}{1!}$ trong **Quá trình Poisson dưới góc nhìn Xích Markov thời gian liên tục**. Kiểm tra phương trình Kolmogorov tiến: $P_{01}'(t) = \lambda e^{-\lambda t} - \lambda^2te^{-\lambda t} = \lambda P_{00}(t) - \lambda P_{01}(t)$. Số hạng $te^{-\lambda t}$ do khối Jordan cỡ $2$ sinh ra.
 
-> [!exm] (Tìm xác suất chuyển $P_{33}(t)$ của xích 3 trạng thái bằng cả hai phương pháp)
-> Xét CTMC thuần nhất trên không gian trạng thái $E = \{1, 2, 3\}$ có ma trận cường độ chuyển:
+> [!obs] (Hướng Laplace: từ hệ Kolmogorov sang hệ đại số)
+> Cách thứ hai bắt đầu từ chính hệ vi phân Kolmogorov $P'(t) = P(t)Q$, $P(0) = I$. Biến đổi Laplace đổi phép đạo hàm theo $t$ thành phép nhân với $s$, nên hệ vi phân trở thành hệ đại số, và nghiệm bội không cần dựng khối Jordan mà xuất hiện dưới dạng cực bội của phân thức hữu tỉ.
+
+> [!def] (Biến đổi Laplace và ma trận Resolvent)
+> Biến đổi Laplace của hàm $f: [0, \infty) \to \mathbb{C}$ liên tục, thỏa $|f(t)| \le Ce^{\gamma t}$, là
 > 
 > $$
-> Q = \begin{pmatrix} -3 & 1 & 2 \\ 0 & -1 & 1 \\ 1 & 1 & -2 \end{pmatrix}.
+> \hat{f}(s) := \int_0^\infty e^{-st}f(t)\,dt, \qquad \operatorname{Re}s > \gamma.
 > $$
 > 
-> Ta tìm xác suất chuyển $P_{33}(t)$ bằng cả hai phương pháp trị riêng và biến đổi Laplace:
-> 
-> 1. **Tìm các trị riêng của $Q$:**
->    Tính đa thức đặc trưng theo cột 1:
-> 
-> $$
-> \det(\lambda I - Q) = \begin{vmatrix} \lambda + 3 & -1 & -2 \\ 0 & \lambda + 1 & -1 \\ -1 & -1 & \lambda + 2 \end{vmatrix} = (\lambda + 3)\big((\lambda + 1)(\lambda + 2) - 1\big) - \big(1 + 2(\lambda + 1)\big) = \lambda^3 + 6\lambda^2 + 8\lambda = \lambda(\lambda + 2)(\lambda + 4).
-> $$
-> 
->    Do đó $Q$ có $3$ trị riêng phân biệt: $\lambda_1 = 0$, $\lambda_2 = -2$, và $\lambda_3 = -4$.
-> 
-> 2. **Cách 1 — Phương pháp trị riêng và điều kiện đầu tại $t = 0$:**
->    Theo **Phương pháp trị riêng và điều kiện đầu tại $t = 0$**, vì $Q$ có $3$ trị riêng phân biệt nên $P_{33}(t)$ có dạng:
+> Với hàm ma trận, phép biến đổi lấy theo từng phần tử. Ta thừa nhận **tính duy nhất**: nếu hai hàm liên tục $f, g$ như trên có $\hat{f}(s) = \hat{g}(s)$ với mọi $s$ đủ lớn thì $f = g$. **Ma trận Resolvent** của họ ma trận bị chặn $\{e^{tA}\}_{t \ge 0}$ là $R(s) := \int_0^\infty e^{-st}e^{tA}\,dt$ với $s > 0$. Với $A = Q$, $R(s) = \int_0^\infty e^{-st}P(t)\,dt$, tồn tại với mọi $s > 0$ vì $0 \le P_{ij}(t) \le 1$.
+
+> [!lem] (Laplace của đạo hàm và của $t^ke^{-ct}$)
+> 1. Nếu $f \in C^1[0, \infty)$ với $|f|, |f'| \le Ce^{\gamma t}$ thì $\widehat{f'}(s) = s\hat{f}(s) - f(0)$ với $\operatorname{Re}s > \gamma$.
+> 2. Với $c \in \mathbb{C}$ và $k \in \mathbb{N}$, hàm $g_k(t) = \frac{t^k}{k!}e^{-ct}$ có $\hat{g}_k(s) = \frac{1}{(s + c)^{k+1}}$. Nói cách khác, $\frac{1}{(s - \theta)^{k+1}} \longleftrightarrow \frac{t^k}{k!}e^{\theta t}$.
+
+> [!prf]
+> **(1)** Tích phân từng phần trên $[0, T]$:
 > 
 > $$
-> P_{33}(t) = a e^{0 \cdot t} + b e^{-2t} + c e^{-4t} = a + b e^{-2t} + c e^{-4t}.
+> \int_0^Te^{-st}f'(t)\,dt = e^{-sT}f(T) - f(0) + s\int_0^Te^{-st}f(t)\,dt.
 > $$
 > 
->    Tính phần tử $(3, 3)$ của $Q^2$ bằng tích vô hướng hàng $3$ và cột $3$ của $Q$:
+> Vì $|e^{-sT}f(T)| \le Ce^{-(\operatorname{Re}s - \gamma)T} \to 0$ khi $T \to \infty$, ta được $\widehat{f'}(s) = s\hat{f}(s) - f(0)$.
+> 
+> **(2)** Với $k = 0$: $\hat{g}_0(s) = \int_0^\infty e^{-(s+c)t}dt = \frac{1}{s+c}$. Với $k \ge 1$, $g_k(0) = 0$ và $g_k' = g_{k-1} - cg_k$. Lấy Laplace hai vế và dùng (1): $s\hat{g}_k = \hat{g}_{k-1} - c\hat{g}_k$, tức $\hat{g}_k = \frac{\hat{g}_{k-1}}{s + c}$. Quy nạp theo $k$ cho $\hat{g}_k(s) = (s+c)^{-(k+1)}$.
+
+> [!thm] (Ma trận Resolvent từ phương trình Kolmogorov)
+> Cho ma trận vuông $A$ cỡ $d$ có các phần tử của $e^{tA}$ bị chặn trên $[0, \infty)$ (đúng với $A = Q$ và với các khối thoáng qua của $P(t)$). Khi đó với mọi $s > 0$, ma trận $sI - A$ khả nghịch và
 > 
 > $$
-> (Q^2)_{33} = (1,\, 1,\, -2)\begin{pmatrix} 2 \\ 1 \\ -2 \end{pmatrix} = 2 + 1 + 4 = 7.
+> R(s) = (sI - A)^{-1}, \qquad r_{ij}(s) = \frac{(-1)^{i+j}|M_{ji}(s)|}{\det(sI - A)},
 > $$
 > 
->    Thiết lập hệ $3$ phương trình tuyến tính từ $P_{33}(0) = 1$, $P'_{33}(0) = q_{33} = -2$, và $P''_{33}(0) = (Q^2)_{33} = 7$:
+> trong đó $M_{ji}(s)$ là ma trận con thu được từ $sI - A$ bằng cách bỏ hàng $j$ và cột $i$. Mỗi $r_{ij}$ là phân thức hữu tỉ thực sự (tử bậc $\le d-1$, mẫu monic bậc $d$). Nếu $r_{ij}(s) = \sum_{m,l}\frac{b_{m,l}}{(s - \theta_m)^l}$ là khai triển phân thức đơn giản thì
 > 
 > $$
-> \begin{cases}
-> a + b + c = 1, \\
-> -2b - 4c = -2, \\
-> 4b + 16c = 7.
-> \end{cases}
+> \big(e^{tA}\big)_{ij} = \sum_{m, l}b_{m,l}\frac{t^{l-1}}{(l-1)!}e^{\theta_mt}.
 > $$
-> 
->    Từ phương trình thứ hai ta có $b = 1 - 2c$; thế vào phương trình thứ ba cho $4(1 - 2c) + 16c = 7 \iff 8c = 3 \implies c = \dfrac{3}{8}$. Suy ra $b = 1 - \dfrac{6}{8} = \dfrac{1}{4}$ và $a = 1 - \dfrac{1}{4} - \dfrac{3}{8} = \dfrac{3}{8}$. Vậy:
+
+> [!prf]
+> Đặt $F(t) = e^{tA}$. Theo phần (3) của **Chuẩn hàng và sự hội tụ của hàm mũ ma trận**, $F'(t) = F(t)A$ (với $A = Q$ đây là phương trình Kolmogorov tiến), và $F'$ bị chặn vì mỗi phần tử của $F'$ là tổ hợp tuyến tính hữu hạn các phần tử của $F$. Áp dụng phần (1) của **Laplace của đạo hàm và của $t^ke^{-ct}$** cho từng phần tử với $\gamma = 0$:
 > 
 > $$
-> P_{33}(t) = \frac{3}{8} + \frac{1}{4}e^{-2t} + \frac{3}{8}e^{-4t}, \qquad \forall t \ge 0.
+> sR(s) - F(0) = R(s)A \iff R(s)(sI - A) = I.
 > $$
 > 
-> 3. **Cách 2 — Phương pháp Resolvent và biến đổi Laplace ngược:**
->    Áp dụng **Biểu diễn đại số của ma trận Resolvent** tại $i = j = 3$ (bỏ đi hàng $3$ và cột $3$ của $\lambda I - Q$):
+> Từ $\det R(s)\cdot\det(sI - A) = 1$, ma trận $sI - A$ khả nghịch và $R(s) = (sI - A)^{-1}$. Công thức phần tử suy ra từ $B^{-1} = \frac{\operatorname{adj}B}{\det B}$ với $(\operatorname{adj}B)_{ij} = (-1)^{i+j}|M_{ji}|$. Mỗi phần tử của $sI - A$ là đa thức bậc $\le 1$ theo $s$ nên $|M_{ji}|$ có bậc $\le d-1$, còn $\det(sI - A)$ là đa thức monic bậc $d$.
+> 
+> Phân thức hữu tỉ thực sự luôn khai triển được thành tổng các phân thức đơn giản. Dùng phần (2) của **Laplace của đạo hàm và của $t^ke^{-ct}$** với $c = -\theta_m$, $k = l - 1$ ta nghịch đảo được từng số hạng. Hai hàm liên tục $(e^{tA})_{ij}$ và $\sum b_{m,l}\frac{t^{l-1}}{(l-1)!}e^{\theta_mt}$ có cùng biến đổi Laplace $r_{ij}(s)$ nên bằng nhau theo tính duy nhất.
+
+> [!obs] (Quy trình ba bước tìm $P_{ij}(t)$ bằng biến đổi Laplace)
+> Từ **Ma trận Resolvent từ phương trình Kolmogorov**, ta tìm $P_{ij}(t)$ theo ba bước:
+> 
+> 1. Phân tích $\det(sI - Q)$ để tìm trị riêng và bội (luôn có nghiệm $s = 0$ vì $Q\mathbf{1} = \mathbf{0}$).
+> 2. Tính $r_{ij}(s)$ bằng công thức phần phụ đại số.
+> 3. Khai triển phân thức đơn giản rồi nghịch đảo từng số hạng. Với cực đơn $\theta_m$, hệ số là $b_m = \big[(s - \theta_m)r_{ij}(s)\big]_{s = \theta_m}$.
+
+> [!exm] (Trị riêng bội $2 \times 2$ bằng biến đổi Laplace)
+> Xét lại khối thoáng qua $A_0 = \begin{pmatrix}-\lambda & \lambda \\ 0 & -\lambda\end{pmatrix}$. Các phần tử của $e^{tA_0}$ là xác suất chuyển nên nằm trong $[0, 1]$, do đó **Ma trận Resolvent từ phương trình Kolmogorov** áp dụng được. Ta có
 > 
 > $$
-> r_{33}(\lambda) = \frac{(-1)^{3+3}}{\det(\lambda I - Q)} \begin{vmatrix} \lambda + 3 & -1 \\ 0 & \lambda + 1 \end{vmatrix} = \frac{(\lambda + 1)(\lambda + 3)}{\lambda(\lambda + 2)(\lambda + 4)}.
+> sI - A_0 = \begin{pmatrix}s + \lambda & -\lambda \\ 0 & s + \lambda\end{pmatrix}, \qquad \det(sI - A_0) = (s + \lambda)^2,
 > $$
 > 
->    Khai triển phân thức hữu tỉ dưới dạng:
+> nên $-\lambda$ là cực bội $2$. Ma trận phụ hợp của $\begin{pmatrix}p & q \\ 0 & p\end{pmatrix}$ là $\begin{pmatrix}p & -q \\ 0 & p\end{pmatrix}$, nên
 > 
 > $$
-> r_{33}(\lambda) = \frac{a}{\lambda} + \frac{b}{\lambda + 2} + \frac{c}{\lambda + 4}.
+> R_0(s) = \frac{1}{(s+\lambda)^2}\begin{pmatrix}s + \lambda & \lambda \\ 0 & s + \lambda\end{pmatrix} = \begin{pmatrix}\dfrac{1}{s + \lambda} & \dfrac{\lambda}{(s + \lambda)^2} \\[8pt] 0 & \dfrac{1}{s + \lambda}\end{pmatrix}.
 > $$
 > 
->    Nhân hai vế với mẫu chung rồi lần lượt cho $\lambda = 0, -2, -4$:
->    * $\lambda = 0$: $a = \dfrac{(0 + 1)(0 + 3)}{(0 + 2)(0 + 4)} = \dfrac{3}{8}$;
->    * $\lambda = -2$: $b = \dfrac{(-2 + 1)(-2 + 3)}{(-2)(-2 + 4)} = \dfrac{-1}{-4} = \dfrac{1}{4}$;
->    * $\lambda = -4$: $c = \dfrac{(-4 + 1)(-4 + 3)}{(-4)(-4 + 2)} = \dfrac{3}{8}$.
-> 
->    Do đó:
+> Các phần tử đã ở dạng phân thức đơn giản. Dùng $\frac{1}{s+\lambda} \leftrightarrow e^{-\lambda t}$ và $\frac{1}{(s+\lambda)^2} \leftrightarrow te^{-\lambda t}$:
 > 
 > $$
-> r_{33}(\lambda) = \frac{3}{8}\cdot\frac{1}{\lambda} + \frac{1}{4}\cdot\frac{1}{\lambda + 2} + \frac{3}{8}\cdot\frac{1}{\lambda + 4}.
+> e^{tA_0} = \begin{pmatrix}e^{-\lambda t} & \lambda te^{-\lambda t} \\ 0 & e^{-\lambda t}\end{pmatrix},
 > $$
 > 
->    Sử dụng biến đổi Laplace ngược $\frac{1}{\lambda + c} \longleftrightarrow e^{-ct}$ từ **Biến đổi Laplace và Ma trận Resolvent**, ta thu được cùng kết quả:
+> trùng với kết quả từ khối Jordan và nội suy Hermite. Cực bội $2$ chỉ xuất hiện ở phần tử $r_{01}$, tương ứng với khối Jordan cỡ $2$.
+
+> [!obs] (Liên hệ giữa hai cách tiếp cận)
+> Hai cách tiếp cận thực chất là một: **cực của Resolvent chính là trị riêng của $A$**, và **bậc cực bội bằng kích thước khối Jordan**. Với trị riêng đơn, $(sI - A)^{-1} = \sum_m\frac{Z_m}{s - \theta_m}$, nên hệ số $c_m = (Z_m)_{ij}$ trong **Nội suy Lagrange – Sylvester và hệ Vandermonde cho trị riêng đơn** chính là thặng dư của $r_{ij}$ tại $\theta_m$. Với trị riêng bội, cực bậc $l$ sinh ra số hạng $t^{l-1}e^{\theta t}$, giống như các lũy thừa $N^l$ trong **Hàm mũ của khối Jordan**. Hai cách chỉ khác nhau ở công cụ: một bên khai triển $e^{tA}$ theo các lũy thừa của $A$, một bên khai triển $(sI - A)^{-1}$ theo các phân thức đơn giản.
+
+> [!exm] (Xích Markov 3 trạng thái với trị riêng đơn)
+> Xét CTMC thuần nhất trên $E = \{1, 2, 3\}$ với
 > 
 > $$
-> P_{33}(t) = \frac{3}{8} + \frac{1}{4}e^{-2t} + \frac{3}{8}e^{-4t}, \qquad \forall t \ge 0.
+> Q = \begin{pmatrix}-3 & 1 & 2 \\ 0 & -1 & 1 \\ 1 & 1 & -2\end{pmatrix}.
 > $$
+> 
+> **Trị riêng.** Khai triển $\det(sI - Q)$ theo cột 1:
+> $$
+> \begin{align*}
+> \det\begin{pmatrix}
+> s+3 & -1 & -2 \\
+> 0 & s+1 & -1 \\
+> -1 & -1 & s+2
+> \end{pmatrix}
+> &= (s+3)\big[(s+1)(s+2)-1\big] - \big[1+2(s+1)\big] \\
+> &= s^3 + 6s^2 + 8s \\
+> &= s(s+2)(s+4).
+> \end{align*}
+> $$
+> 
+> Vậy $Q$ có ba trị riêng đơn $\theta_1 = 0$, $\theta_2 = -2$, $\theta_3 = -4$. Ta tính $P_{13}(t)$ bằng hai cách.
+> 
+> **Cách 1 (hệ Vandermonde).** Theo **Nội suy Lagrange – Sylvester và hệ Vandermonde cho trị riêng đơn**, $P_{13}(t) = c_1 + c_2e^{-2t} + c_3e^{-4t}$ với $(Q^0)_{13} = 0$, $(Q)_{13} = 2$ và
+> 
+> $$
+> (Q^2)_{13} = (-3,\, 1,\, 2)\cdot(2,\, 1,\, -2)^\top = -6 + 1 - 4 = -9.
+> $$
+> 
+> Hệ phương trình là
+> 
+> $$
+> \begin{cases}c_1 + c_2 + c_3 = 0, \\ -2c_2 - 4c_3 = 2, \\ 4c_2 + 16c_3 = -9.\end{cases}
+> $$
+> 
+> Từ phương trình thứ hai, $c_2 = -1 - 2c_3$. Thế vào phương trình thứ ba: $-4 - 8c_3 + 16c_3 = -9 \Rightarrow c_3 = -\frac{5}{8}$, suy ra $c_2 = \frac{1}{4}$ và $c_1 = \frac{3}{8}$. Vậy
+> 
+> $$
+> P_{13}(t) = \frac{3}{8} + \frac{1}{4}e^{-2t} - \frac{5}{8}e^{-4t}.
+> $$
+> 
+> **Cách 2 (Resolvent và Laplace ngược).** Bỏ hàng $3$ và cột $1$ của $sI - Q$ ta được $M_{31} = \begin{pmatrix}-1 & -2 \\ s+1 & -1\end{pmatrix}$, $|M_{31}| = 1 + 2(s+1) = 2s + 3$. Theo **Ma trận Resolvent từ phương trình Kolmogorov**:
+> 
+> $$
+> r_{13}(s) = \frac{(-1)^{1+3}|M_{31}|}{\det(sI - Q)} = \frac{2s + 3}{s(s+2)(s+4)} = \frac{a}{s} + \frac{b}{s+2} + \frac{c}{s+4}.
+> $$
+> 
+> Các cực đều đơn nên
+> 
+> $$
+> a = \frac{3}{2 \cdot 4} = \frac{3}{8}, \qquad b = \frac{2(-2) + 3}{(-2)(-2+4)} = \frac{-1}{-4} = \frac{1}{4}, \qquad c = \frac{2(-4) + 3}{(-4)(-4+2)} = \frac{-5}{8}.
+> $$
+> 
+> Nghịch đảo từng số hạng bằng $\frac{1}{s + c'} \leftrightarrow e^{-c't}$ cho cùng kết quả $P_{13}(t) = \frac{3}{8} + \frac{1}{4}e^{-2t} - \frac{5}{8}e^{-4t}$. Bộ hệ số $\big(\frac{3}{8}, \frac{1}{4}, -\frac{5}{8}\big)$ của hai cách trùng nhau, đúng như **Liên hệ giữa hai cách tiếp cận** (thặng dư $= (Z_m)_{13}$).
+> 
+> **Kiểm tra.** Tại $t = 0$: $\frac{3}{8} + \frac{1}{4} - \frac{5}{8} = 0 = P_{13}(0)$. Khi $t \to \infty$, $P_{13}(t) \to \frac{3}{8}$. Giá trị này khớp với $\pi_3$ của phân phối dừng $\pi = \big(\frac{1}{8}, \frac{1}{2}, \frac{3}{8}\big)$, thỏa $\pi Q = \big(-\frac{3}{8} + \frac{3}{8},\ \frac{1}{8} - \frac{1}{2} + \frac{3}{8},\ \frac{2}{8} + \frac{1}{2} - \frac{6}{8}\big) = (0, 0, 0)$ theo **Phân phối dừng và phương trình cân bằng của Xích Markov thời gian liên tục**.
 
 # V. Quá trình Sinh – Tử và các mô hình hàng đợi
 
@@ -1372,13 +1486,13 @@ T_n \overset{\text{i.i.d.}}{\sim} \text{Exp}(\lambda) &
 \hline
 \begin{array}{@{}l@{}}\textbf{Phương trình} \\ \textbf{\& nghiệm tiến hóa}\end{array} & 
 \begin{array}{@{}l@{}}P^{(m+n)} = P^{(m)} P^{(n)}, \\ P^{(n)} = P^n\end{array} & 
-\begin{array}{@{}l@{}}\mu_{t+s} = \mu_t * \mu_s, \\ \mathbb{P}'_n(t) = -\lambda \mathbb{P}_n(t) \\ \phantom{\mathbb{P}'_n(t) =} + \lambda \mathbb{P}_{n-1}(t)\end{array} & 
+\begin{array}{@{}l@{}}\mu_{t+s} = \mu_t * \mu_s, \\ P'_n(t) = -\lambda P_n(t) \\ \phantom{P'_n(t) =} + \lambda P_{n-1}(t) \end{array} & 
 \begin{array}{@{}l@{}}P(s+t) = P(s)P(t), \\ P'(t) = QP(t) = P(t)Q, \\ P(t) = e^{tQ}\end{array} \\
 \hline
 \begin{array}{@{}l@{}}\textbf{Phương pháp} \\ \textbf{giải tường minh}\end{array} & 
 \begin{array}{@{}l@{}}\text{Chéo hóa } P = VDV^{-1} \\ \implies P^n = VD^nV^{-1}\end{array} & 
 \begin{array}{@{}l@{}}\text{Khai triển Taylor /} \\ \text{tích phân từng phần}\end{array} & 
-\begin{array}{@{}l@{}}\text{Chéo hóa + đạo hàm tại } 0, \\ \text{hoặc Resolvent:} \\ R(\lambda) = (\lambda I - Q)^{-1}\end{array} \\
+\begin{array}{@{}l@{}}\text{Chéo hóa + đạo hàm tại } 0, \\ \text{hoặc Resolvent:} \\ R(s) = (sI - Q)^{-1}\end{array} \\
 \hline
 \begin{array}{@{}l@{}}\textbf{Cạnh tranh} \\ \textbf{\& cộng gộp}\end{array} & 
 \begin{array}{@{}l@{}}\min(U, V) \sim \\ \text{Geom}(p_1 + p_2 - p_1 p_2)\end{array} & 

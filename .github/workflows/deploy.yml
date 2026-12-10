@@ -38,7 +38,7 @@ jobs:
             exit 0
           fi
           NEW=$(gh api repos/heleme69/MyObsidian/commits/main --jq .sha)
-          OLD=$(curl -fsS "https://heleme69.github.io/quartz/build-id.txt?t=$(date +%s)" || echo none)
+          OLD=$(curl -fsS "https://heleme69.github.io/MyQuartz/build-id.txt?t=$(date +%s)" || echo none)
           if [ "$NEW" = "$OLD" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

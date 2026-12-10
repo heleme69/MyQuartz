@@ -2,7 +2,7 @@
 chcp 65001 >nul
 set "ROOT_VAULT=D:\LeHuy\GitHub\MyObsidian"
 set "SOURCE=%ROOT_VAULT%\Content"
-set "DEST=D:\LeHuy\GitHub\quartz\content"
+set "DEST=D:\LeHuy\GitHub\MyQuartz\content"
 
 echo Syncing Obsidian to Quartz (excluding PDFs and draft/backup notes)...
 robocopy "%SOURCE%" "%DEST%" /MIR /XF index.md *.pdf *_draft.md *_backup.md *.tmp ~* /XD .obsidian .trash /R:1 /W:1 /NP

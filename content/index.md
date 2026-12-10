@@ -1,3 +1,3 @@
 ![banner](Attachments_web/marnie.gif)
 
-My math notes at HCMUS
+(Math) Notes blatantly stolen from various sources without citation, mostly rewritten using LLMs. For personal use at my own risk :")

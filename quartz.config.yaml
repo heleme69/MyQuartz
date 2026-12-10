@@ -7,7 +7,7 @@ configuration:
   analytics:
     provider: plausible
   locale: en-US
-  baseUrl: heleme69.github.io/quartz
+  baseUrl: heleme69.github.io/MyQuartz
   ignorePatterns:
     - private
     - templates
@@ -224,7 +224,7 @@ plugins:
     enabled: true
     options:
       links:
-        GitHub: https://github.com/heleme69/quartz
+        GitHub: https://github.com/heleme69/MyQuartz
     layout:
       position: footer
       priority: 50
@@ -277,6 +277,7 @@ layout:
         beforeBody: []
         left: []
         right: []
+    content: {}
     folder:
       exclude:
         - reader-mode
