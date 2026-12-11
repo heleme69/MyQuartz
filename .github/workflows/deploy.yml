@@ -75,8 +75,7 @@ jobs:
             --exclude="A_*/" \
             --exclude="Main/" \
             vault/Content/ content/
-          mkdir -p content/Attachments_web
-          cp -a vault/Attachments_web/. content/Attachments_web/
+          rsync -a vault/Attachments_web/ content/Attachments_web/
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
