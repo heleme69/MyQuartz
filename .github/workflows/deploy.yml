@@ -12,8 +12,8 @@ on:
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
-      weekly:
-        description: "true = chi build neu vault da doi"
+      daily:
+        description: "true = build only if the vault changed since the last build (used by the daily scheduler)"
         required: false
         default: "false"
 
@@ -36,7 +36,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.VAULT_TOKEN }}
         run: |
-          if [ "${{ github.event.inputs.weekly }}" != "true" ]; then
+          if [ "${{ github.event.inputs.daily }}" != "true" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
