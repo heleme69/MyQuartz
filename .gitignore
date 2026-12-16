@@ -13,3 +13,6 @@ replit.nix
 quartz/cli/tui/dist/
 .turbo/
 content/**/*.pdf 
+
+content/*
+!content/index.md
