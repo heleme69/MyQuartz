@@ -331,3 +331,17 @@ $top-gap: 2rem;
     margin-bottom: var(--space-4);
   }
 }
+// ================================================================
+// DANH SÁCH TRANG THƯ MỤC (folder listing)
+// ================================================================
+// Note không có frontmatter nên Quartz lấy ngày lúc build trên CI, không đáng tin.
+// Vì vậy ẩn cột ngày trong trang danh sách thư mục.
+.page .section-li .section > .meta {
+  display: none;
+}
+
+// Khi cột ngày đã ẩn, cho tiêu đề dùng cả hàng
+// (trong .section còn hai phần tử: .desc và .tags).
+.page .section-li > .section {
+  grid-template-columns: 1fr auto;
+}
