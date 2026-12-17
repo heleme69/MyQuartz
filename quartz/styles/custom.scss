@@ -345,3 +345,6 @@ $top-gap: 2rem;
 .page .section-li > .section {
   grid-template-columns: 1fr auto;
 }
+
+// Nút RSS (thay cho nút Reader mode): thẻ <a> cần display:block
+.readermode { display: block; }
